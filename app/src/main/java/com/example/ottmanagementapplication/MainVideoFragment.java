@@ -43,7 +43,10 @@ public class MainVideoFragment extends Fragment {
         TextView tvTotalFeeValue = view.findViewById(R.id.tv_total_video_monthly_amount);
         TextView tvTotalEfficientValue = view.findViewById(R.id.tv_total_video_monthly_efficient);
 
-        tvTotalFeeValue.setText("32,790");
+        SubscriptionManager subscriptionManager = new SubscriptionManager(requireContext());
+        int videoMonthlyExpend = subscriptionManager.getVideoMonthlyExpend();
+
+        tvTotalFeeValue.setText(String.format("%,d", videoMonthlyExpend));
         tvTotalEfficientValue.setText("1,260");
 
         applyTextGradient(tvTotalFeeUnit, R.color.krw_gradient_start, R.color.krw_gradient_end);
@@ -58,16 +61,16 @@ public class MainVideoFragment extends Fragment {
                 R.drawable.ic_laftel
         );
 
-        LayoutInflater inflater = LayoutInflater.from(requireContext());
+        LayoutInflater iconInflater = LayoutInflater.from(requireContext());
         for (int iconRes : videoServiceIcons) {
-            View iconItem = inflater.inflate(R.layout.layout_video_icons_stats, llActiveIcons, false);
+            View iconItem = iconInflater.inflate(R.layout.layout_video_icons_stats, llActiveIcons, false);
             ImageView ivLogo = iconItem.findViewById(R.id.iv_subscription_logo_video);
             ivLogo.setImageResource(iconRes);
             llActiveIcons.addView(iconItem);
         }
 
         //유저 아이디 입력
-        int userId = 1;
+        int userId = CurrentUser.getInstance(requireContext()).getUserId();
 
         //1. recent adapter연결
         RecyclerView rvRecentVideos = view.findViewById(R.id.rv_recent_videos);
