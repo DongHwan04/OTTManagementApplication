@@ -1,6 +1,6 @@
 package com.example.ottmanagementapplication;
 
-public class SubscriptionItem { //구독 정보 관련 클래스입니다
+public class SubscriptionItem { //구독 정보 관련 클래스입니다 ex) Netflix, YTMusic, Spotify
     private long id;
     private String name;
     private String category;

@@ -70,7 +70,7 @@ public class MainVideoFragment extends Fragment {
         }
 
         //유저 아이디 입력
-        int userId = CurrentUser.getInstance(requireContext()).getUserId();
+        int userId = UserCurrent.getInstance(requireContext()).getUserId();
 
         //1. recent adapter연결
         RecyclerView rvRecentVideos = view.findViewById(R.id.rv_recent_videos);

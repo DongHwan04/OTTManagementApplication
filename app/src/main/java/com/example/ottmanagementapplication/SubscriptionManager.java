@@ -75,7 +75,7 @@ public class SubscriptionManager {
         prefs.edit().putString(KEY, items.toString()).apply();
     }
 
-    //리스트로 JSONArray형태의 구독정보개체 저장
+    //리스트로 JSONArray형태의 구독정보객체 저장
     public List<SubscriptionItem> getSubscriptionList() {
         List <SubscriptionItem> subscriptionItems = new ArrayList<>();
         JSONArray array = getSubscriptions();
