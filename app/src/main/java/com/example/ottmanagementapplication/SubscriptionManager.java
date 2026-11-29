@@ -7,6 +7,9 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class SubscriptionManager {
     private static final String PREFS = "ott_subscriptions";
     private static final String KEY = "items";
@@ -70,5 +73,46 @@ public class SubscriptionManager {
 
     private void save(JSONArray items) {
         prefs.edit().putString(KEY, items.toString()).apply();
+    }
+
+    //리스트로 JSONArray형태의 구독정보객체 저장
+    public List<SubscriptionItem> getSubscriptionList() {
+        List <SubscriptionItem> subscriptionItems = new ArrayList<>();
+        JSONArray array = getSubscriptions();
+        for (int i = 0; i < array.length(); i++) {
+            JSONObject obj = array.optJSONObject(i);
+            if (obj == null) continue;
+
+            long id = obj.optLong("id");
+            String name = obj.optString("name", "");
+            String category = obj.optString("category", "");
+            int monthlyPrice = obj.optInt("monthlyPrice", 0);
+            int paymentDay = obj.optInt("paymentDay", 1);
+
+            subscriptionItems.add(new SubscriptionItem(id, name, category, monthlyPrice, paymentDay));
+        }
+        return subscriptionItems;
+    }
+
+    //영화, 음악의 월별 지출 계산
+    public int getCategoryMonthlyExpend(String targetCategory) {
+        int total = 0;
+        List<SubscriptionItem> list = getSubscriptionList();
+        for (SubscriptionItem item:list) {
+            if (item.getCategory() != null && item.getCategory().equals(targetCategory)) {
+                total += item.getMonthlyPrice();
+            }
+        }
+        return total;
+    }
+
+    //1. 영화 월별 지출
+    public int getVideoMonthlyExpend() {
+        return getCategoryMonthlyExpend("영화"); //카테고리 이름에 따라 변경
+    }
+
+    //2. 음악 월별 지출
+    public int getMusicMonthlyExpend() {
+        return getCategoryMonthlyExpend("음악"); //카테고리 이름에 따라 변경
     }
 }
