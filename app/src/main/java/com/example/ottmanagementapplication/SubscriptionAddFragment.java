@@ -43,7 +43,7 @@ public class SubscriptionAddFragment extends Fragment {
 
     private SubscriptionManager subscriptionManager;
     private String billingCycle = "MONTHLY";
-    private String selectedCategory = "영화";
+    private String selectedCategory = "영상";
     private int selectedPaymentDay = 1;
 
     public SubscriptionAddFragment() {
@@ -80,9 +80,8 @@ public class SubscriptionAddFragment extends Fragment {
         initButtons();
     }
 
-    //영화/음악 선택
     private void initCategory() {
-        String[] categories = {"영화", "음악"};
+        String[] categories = {"영상", "음악"};
 
         llCategorySelector.setOnClickListener(v -> {
             AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
@@ -95,7 +94,6 @@ public class SubscriptionAddFragment extends Fragment {
         });
     }
 
-    //주기(월간/연간) 선택
     private void initCycle() {
         updateCycleUI();
 
@@ -110,7 +108,6 @@ public class SubscriptionAddFragment extends Fragment {
         });
     }
 
-    // 주기에 맞춰 UI변경 (선택된 항목 표시)
     private void updateCycleUI() {
         int activeColor = Color.parseColor("#232A5C");
         int inactiveColor = Color.parseColor("#BDBDBD");
@@ -124,7 +121,6 @@ public class SubscriptionAddFragment extends Fragment {
         }
     }
 
-    //요금제 납부 날짜 선택
     private void initDatePicker() {
         tvBillingDate.setOnClickListener(v -> {
             Calendar cal = Calendar.getInstance();
@@ -140,7 +136,6 @@ public class SubscriptionAddFragment extends Fragment {
         });
     }
 
-    //등록/취소 버튼 동작
     private void initButtons() {
         btnCancelSubscription.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).popBackStack());
@@ -148,24 +143,22 @@ public class SubscriptionAddFragment extends Fragment {
         btnAddSubscription.setOnClickListener(v -> saveData());
     }
 
-    //정보를 등록하며 유효성 검사
     private void saveData() {
         String name = etSubscriptionTitle.getText().toString().trim();
         String priceText = etSubscriptionPrice.getText().toString().trim();
 
-        if (name.isEmpty()) { //1. 서비스 이름이 입력 안될 시
+        if (name.isEmpty()) {
             etSubscriptionTitle.setError("서비스 이름을 입력하세요");
             etSubscriptionTitle.requestFocus();
             return;
         }
 
-        if (priceText.isEmpty()) { //2. 금액 입력이 안될 시
+        if (priceText.isEmpty()) {
             etSubscriptionPrice.setError("금액을 입력하세요");
             etSubscriptionPrice.requestFocus();
             return;
         }
 
-        //3. 요금제 입력에 숫자 이외의 문자가 들어올 시
         boolean isNumber = true;
         for (int i = 0; i < priceText.length(); i++) {
             if (!Character.isDigit(priceText.charAt(i))) {
@@ -179,7 +172,6 @@ public class SubscriptionAddFragment extends Fragment {
             return;
         }
 
-        //4. 0이하의 금액이 들어왔을 시
         int price = Integer.parseInt(priceText);
         if (price <= 0) {
             etSubscriptionPrice.setError("0보다 큰 금액을 입력하세요");

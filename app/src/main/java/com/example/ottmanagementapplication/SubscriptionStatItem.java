@@ -3,7 +3,8 @@ package com.example.ottmanagementapplication;
 import androidx.annotation.ColorInt;
 import androidx.annotation.DrawableRes;
 
-public class SubscriptionStatItem {
+public class SubscriptionStatItem { //MainStates에서 화면표시용 클래스
+    private final long id;
     private final String name;
     private final String category; // "영상" 또는 "음악"
     @DrawableRes
@@ -17,29 +18,28 @@ public class SubscriptionStatItem {
     private final String billingCycle;         // "월간" 또는 "연간"
     private final int billingDay;              // 결제일 (예: 15)
 
-    public SubscriptionStatItem(String name, String category, @DrawableRes int iconResId,
-                                int monthlyFeeKrw, int efficiencyKrwPerHour, @ColorInt int chartColor,
-                                float[] monthlyUsageHours, float[] monthlyEfficiencies) {
-        this(name, category, iconResId, monthlyFeeKrw, efficiencyKrwPerHour, chartColor,
-                monthlyUsageHours, monthlyEfficiencies, "월간", 15);
-    }
-
-    public SubscriptionStatItem(String name, String category, @DrawableRes int iconResId,
-                                int monthlyFeeKrw, int efficiencyKrwPerHour, @ColorInt int chartColor,
-                                float[] monthlyUsageHours, float[] monthlyEfficiencies,
-                                String billingCycle, int billingDay) {
-        this.name = name;
-        this.category = category;
+    //SubscriptionItem에서 정보를 받아와서 차트 색깔등 없는 정보만 추가로 지정
+    public SubscriptionStatItem(SubscriptionItem item,
+                                @DrawableRes int iconResId,
+                                int efficiencyKrwPerHour,
+                                @ColorInt int chartColor,
+                                float[] monthlyUsageHours,
+                                float[] monthlyEfficiencies,
+                                String billingCycle) {
+        this.id = item.getId();
+        this.name = item.getName();
+        this.category = item.getCategory();
         this.iconResId = iconResId;
-        this.monthlyFeeKrw = monthlyFeeKrw;
+        this.monthlyFeeKrw = item.getMonthlyPrice();
         this.efficiencyKrwPerHour = efficiencyKrwPerHour;
         this.chartColor = chartColor;
         this.monthlyUsageHours = monthlyUsageHours;
         this.monthlyEfficiencies = monthlyEfficiencies;
         this.billingCycle = billingCycle;
-        this.billingDay = billingDay;
+        this.billingDay = item.getPaymentDay();
     }
 
+    public long getId() { return id; }
     public String getName() { return name; }
     public String getCategory() { return category; }
     public int getIconResId() { return iconResId; }

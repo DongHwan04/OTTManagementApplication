@@ -48,12 +48,12 @@ public class MainMusicFragment extends Fragment {
         applyTextGradient(tvTotalFeeUnit, R.color.krw_gradient_start, R.color.krw_gradient_end);
 
         // 1. 공용 저장소에서 category.equals("음악") 항목만 필터링하여 조회
-        List<SubscriptionStatItem> musicStatItems = DummyStatRepository.getMusicStats();
+        List<SubscriptionStatItem> musicStatItems = StatRepository.getMusicStats(requireContext());
 
         // 2. 개별 상세 카드 및 전체 요약 차트 바인더 연결
         IndividualStatsDetailBinder individualBinder = new IndividualStatsDetailBinder(cardIndividualStats);
         TotalStatsSummaryBinder summaryBinder = new TotalStatsSummaryBinder(cardTotalStats);
-        summaryBinder.bind(musicStatItems, DummyStatRepository.getMusicEfficiencyDeltas());
+        summaryBinder.bind(musicStatItems, StatRepository.getMusicEfficiencyDeltas());
 
         // 3. 상단 가로 아이콘 목록 추출 및 선택/해제 이벤트 연결
         List<Integer> iconResList = new ArrayList<>();
