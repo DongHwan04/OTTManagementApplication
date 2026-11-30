@@ -1,5 +1,6 @@
 package com.example.ottmanagementapplication;
 
+import com.example.ottmanagementapplication.UserCurrent;
 import android.app.AlertDialog;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
@@ -33,7 +34,6 @@ import java.util.List;
 import java.util.Locale;
 
 public class ProfileFragment extends Fragment {
-
     private final List<ProfileSubscriptionItem> allSubscriptions = new ArrayList<>();
     private final NumberFormat numberFormat = NumberFormat.getNumberInstance(Locale.KOREA);
 
@@ -47,6 +47,7 @@ public class ProfileFragment extends Fragment {
     private TextView tvBarTargetEfficiency;
     private ProgressBar progressCurrentEfficiency;
     private ProgressBar progressTargetEfficiency;
+
 
     @Nullable
     private String selectedCategory = null;
@@ -101,7 +102,7 @@ public class ProfileFragment extends Fragment {
         adapter = new ProfileSubscriptionAdapter();
         rvSubscriptions.setAdapter(adapter);
 
-        initDummySubscriptions();
+        initAllSubscriptions();
 
         View filterBar = view.findViewById(R.id.include_category_filter);
         new CategoryFilterHelper(filterBar, category -> {
@@ -112,25 +113,16 @@ public class ProfileFragment extends Fragment {
         refreshProfileStats();
     }
 
-    private void initDummySubscriptions() {
+    private void initAllSubscriptions() {
         allSubscriptions.clear();
-        // 아래 R.color.* 이름은 colors.xml에 정의해 두신 리소스 ID로 교체하세요.
-        allSubscriptions.add(new ProfileSubscriptionItem(
-                "유튜브 프리미엄", "영상", R.drawable.ic_youtube, 14900, 4200,
-                R.color.youtube_gradient_start, R.color.youtube_gradient_end
-        ));
-        allSubscriptions.add(new ProfileSubscriptionItem(
-                "디즈니 플러스", "영상", R.drawable.ic_disneyplus, 7900, 3800,
-                R.color.disney_gradient_start, R.color.disney_gradient_end
-        ));
-        allSubscriptions.add(new ProfileSubscriptionItem(
-                "유튜브 뮤직", "음악", R.drawable.ic_youtube, 5900, 3200,
-                R.color.youtube_music_gradient_start, R.color.youtube_music_gradient_end
-        ));
-        allSubscriptions.add(new ProfileSubscriptionItem(
-                "왓챠", "영상", R.drawable.ic_watcha, 7900, 4800,
-                R.color.watcha_gradient_start, R.color.watcha_gradient_end
-        ));
+        List<SubscriptionItem> list = new SubscriptionManager(requireContext())
+                .getSubscriptionList();
+        for (SubscriptionItem item:list) {
+            allSubscriptions.add(new ProfileSubscriptionItem(
+                    item.getName(), item.getCategory(), R.drawable.ic_watcha, item.getMonthlyPrice(), 4800,
+                    R.color.watcha_gradient_start, R.color.watcha_gradient_end
+            ));
+        }
     }
 
     private void refreshProfileStats() {

@@ -22,6 +22,13 @@ import java.util.List;
 public class MainStatesFragment extends Fragment {
 
     private int selectedPosition = -1;
+    private final List<SubscriptionStatItem> allStatItems = new ArrayList<>();
+    private final List<Integer> iconResList = new ArrayList<>();
+
+    private View cardIndividualStats;
+    private SubscriptionIconAdapter iconAdapter;
+    private IndividualStatsDetailBinder individualBinder;
+    private TotalStatsSummaryBinder summaryBinder;
 
     public MainStatesFragment() {
         // Required empty public constructor
@@ -38,7 +45,7 @@ public class MainStatesFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         RecyclerView rvIcons = view.findViewById(R.id.rv_subscription_icons);
-        View cardIndividualStats = view.findViewById(R.id.include_individual_stats);
+        cardIndividualStats = view.findViewById(R.id.include_individual_stats);
         View cardTotalStats = view.findViewById(R.id.include_total_stats);
 
         // 전체 요약 카드 단위 텍스트 그라데이션 적용
@@ -48,20 +55,15 @@ public class MainStatesFragment extends Fragment {
         applyTextGradient(tvTotalFeeUnit, R.color.krw_gradient_start, R.color.krw_gradient_end);
 
         // 1. 공용 저장소에서 전체 구독 통계 데이터 조회
-        List<SubscriptionStatItem> allStatItems = DummyStatRepository.getAllStats();
+        refreshStatLists();
 
         // 2. 개별 상세 카드 및 전체 요약 차트 바인더 연결
-        IndividualStatsDetailBinder individualBinder = new IndividualStatsDetailBinder(cardIndividualStats);
-        TotalStatsSummaryBinder summaryBinder = new TotalStatsSummaryBinder(cardTotalStats);
-        summaryBinder.bind(allStatItems, DummyStatRepository.getAllEfficiencyDeltas());
+        individualBinder = new IndividualStatsDetailBinder(cardIndividualStats);
+        summaryBinder = new TotalStatsSummaryBinder(cardTotalStats);
+        summaryBinder.bind(allStatItems, StatRepository.getAllEfficiencyDeltas());
 
         // 3. 상단 가로 아이콘 목록 추출 및 선택/해제 이벤트 연결
-        List<Integer> iconResList = new ArrayList<>();
-        for (SubscriptionStatItem item : allStatItems) {
-            iconResList.add(item.getIconResId());
-        }
-
-        SubscriptionIconAdapter adapter = new SubscriptionIconAdapter(iconResList, position -> {
+        iconAdapter = new SubscriptionIconAdapter(iconResList, position -> {
             if (selectedPosition == position && cardIndividualStats.getVisibility() == View.VISIBLE) {
                 cardIndividualStats.setVisibility(View.GONE);
                 selectedPosition = -1;
@@ -74,7 +76,34 @@ public class MainStatesFragment extends Fragment {
                 ((SubscriptionIconAdapter) rvIcons.getAdapter()).setSelectedPosition(selectedPosition);
             }
         });
-        rvIcons.setAdapter(adapter);
+        rvIcons.setAdapter(iconAdapter);
+    }
+
+    @Override
+    public void onResume() { //화면 갱신 메소드 override
+        super.onResume();
+        if (summaryBinder == null || iconAdapter == null) return;
+
+        // 화면 복귀 시 최신 구독 통계 반영 및 선택/상세 카드 상태 초기화
+        StatRepository.refresh(requireContext());
+        selectedPosition = -1;
+        if (cardIndividualStats != null) {
+            cardIndividualStats.setVisibility(View.GONE);
+        }
+
+        refreshStatLists();
+        summaryBinder.bind(allStatItems, StatRepository.getAllEfficiencyDeltas());
+        iconAdapter.setSelectedPosition(-1);
+    }
+
+    private void refreshStatLists() { //구독목록 리스트 갱신
+        allStatItems.clear();
+        allStatItems.addAll(StatRepository.getAllStats(requireContext()));
+
+        iconResList.clear();
+        for (SubscriptionStatItem item : allStatItems) {
+            iconResList.add(item.getIconResId());
+        }
     }
 
     private void applyTextGradient(TextView textView, @ColorRes int startColorRes, @ColorRes int endColorRes) {

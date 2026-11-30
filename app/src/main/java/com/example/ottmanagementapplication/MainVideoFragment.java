@@ -56,7 +56,7 @@ public class MainVideoFragment extends Fragment {
 
         // 2. 공용 더미 저장소에서 "영상" 카테고리 데이터 조회
         List<SubscriptionStatItem> videoItems =
-                DummyStatRepository.getStatsByCategory(DummyStatRepository.CATEGORY_VIDEO);
+                StatRepository.getStatsByCategory(requireContext(), StatRepository.CATEGORY_VIDEO);
 
         int totalAmount = 0;
         int effSum = 0;
