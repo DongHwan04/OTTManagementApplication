@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:paddingVertical="4dp">
+
+    <!-- 2번(사용 시간) & 4번(개별 효율) 누적 막대 차트 -->
+    <com.example.ottmanagementapplication.StackedMonthBarChartView
+        android:id="@+id/view_stacked_month_chart"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
+    <!-- 3번(평균 효율 증감) 양/음수 막대 차트 -->
+    <com.example.ottmanagementapplication.EfficiencyDeltaBarChartView
+        android:id="@+id/view_delta_month_chart"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
+</FrameLayout>
