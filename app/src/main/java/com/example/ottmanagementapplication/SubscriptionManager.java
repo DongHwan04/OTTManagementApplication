@@ -94,6 +94,16 @@ public class SubscriptionManager {
         return subscriptionItems;
     }
 
+    //각 구독항목의 비용 반환
+    public int getItemMonthlyPrice(long id) {
+        for (SubscriptionItem item : getSubscriptionList()) {
+            if (item.getId() == id) {
+                return item.getMonthlyPrice();
+            }
+        }
+        return 0;
+    }
+
     //영화, 음악의 월별 지출 계산
     public int getCategoryMonthlyExpend(String targetCategory) {
         int total = 0;
