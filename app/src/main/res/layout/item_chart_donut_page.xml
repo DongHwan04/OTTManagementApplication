@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center"
+    android:orientation="vertical">
+
+    <!-- 중앙 이중 원형 차트 (바깥 원: 가격 비율, 안 원: 효율 비율) -->
+    <com.example.ottmanagementapplication.DonutDualChartView
+        android:id="@+id/view_donut_dual_chart"
+        android:layout_width="144dp"
+        android:layout_height="144dp" />
+
+    <!-- 원 구성 안내 캡션 -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="바깥 원: 가격 비율  ·  안 원: 효율 비율"
+        android:textColor="#8B95A1"
+        android:textSize="11sp" />
+
+    <!-- 서비스별 컬러 인디케이터 뱃지 컨테이너 (최대 3개씩 자동 줄바꿈 중앙 정렬) -->
+    <LinearLayout
+        android:id="@+id/ll_donut_legend_container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:gravity="center"
+        android:orientation="vertical" />
+
+</LinearLayout>
