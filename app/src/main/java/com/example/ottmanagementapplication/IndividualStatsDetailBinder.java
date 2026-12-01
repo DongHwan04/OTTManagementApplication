@@ -123,7 +123,7 @@ public class IndividualStatsDetailBinder {
                 ? currentItem.getMonthlyEfficiencies()
                 : currentItem.getMonthlyUsageHours();
         String unit = showEfficiencyChart ? " KRW/h" : "h";
-        trendLineChart.setTrendData(data, currentItem.getChartColor(), unit);
+        trendLineChart.setTrendData(data, currentItem.getMainChartColor(), unit);
     }
 
     private void applyTextGradient(TextView textView, @ColorRes int startColorRes, @ColorRes int endColorRes) {

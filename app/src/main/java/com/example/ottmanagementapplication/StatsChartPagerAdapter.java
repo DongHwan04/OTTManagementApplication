@@ -101,7 +101,7 @@ public class StatsChartPagerAdapter extends RecyclerView.Adapter<RecyclerView.Vi
             float pricePercent = totalFee > 0 ? (item.getMonthlyFeeKrw() * 100f / totalFee) : 0f;
             float effPercent = totalInverseEff > 0f ? (inverseEffs[i] * 100f / totalInverseEff) : 0f;
 
-            colors.add(item.getChartColor());
+            colors.add(item.getMainChartColor());
             priceRatios.add(pricePercent);
             effRatios.add(effPercent);
 
@@ -120,7 +120,7 @@ public class StatsChartPagerAdapter extends RecyclerView.Adapter<RecyclerView.Vi
             View dot = chip.findViewById(R.id.view_legend_color_dot);
             TextView tvName = chip.findViewById(R.id.tv_legend_service_name);
 
-            ViewCompat.setBackgroundTintList(dot, ColorStateList.valueOf(item.getChartColor()));
+            ViewCompat.setBackgroundTintList(dot, ColorStateList.valueOf(item.getMainChartColor()));
             tvName.setText(item.getName());
 
             if (currentRow != null) {
@@ -155,7 +155,7 @@ public class StatsChartPagerAdapter extends RecyclerView.Adapter<RecyclerView.Vi
 
         for (int s = 0; s < items.size(); s++) {
             SubscriptionStatItem item = items.get(s);
-            colors.add(item.getChartColor());
+            colors.add(item.getMainChartColor());
             float[] series = (position == 1)
                     ? item.getMonthlyUsageHours()
                     : item.getMonthlyEfficiencies();

@@ -89,7 +89,7 @@ public class StatsSummaryServiceAdapter extends RecyclerView.Adapter<StatsSummar
         int ratio = Math.max(12, Math.round((currentValue * 100f) / maxMetricValue));
         holder.progressBar.setProgress(0);
         holder.progressBar.setProgress(ratio);
-        holder.progressBar.setProgressTintList(ColorStateList.valueOf(item.getChartColor()));
+        holder.progressBar.setProgressTintList(ColorStateList.valueOf(item.getMainChartColor()));
     }
 
     @Override

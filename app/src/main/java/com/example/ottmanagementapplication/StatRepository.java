@@ -30,7 +30,6 @@ public final class StatRepository {
                     item,
                     R.drawable.ic_watcha, //TODO:이미지 받아오기
                     4800, //효율 계산후 저장
-                    Color.parseColor("#FF2F6E"), //임의 색통일, 추후에 랜덤 색상 넣기 고려
                     new float[]{0f, 0f, 0f, 0f}, //TODO:monthlyUsageHours
                     new float[]{0f, 0f, 0f, 0f}, //TODO:monthlyEfficiencies
                     "월간" //TODO:JSONArray에서 billingcycle도 받아 저장하기
