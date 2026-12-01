@@ -186,7 +186,7 @@ public class VideoDailyCostBarChartView extends View {
             float currentBottom = chartBottom;
             for (SubscriptionStatItem s : dayServices) {
                 float segHeight = (s.getMonthlyFeeKrw() / (float) dayTotalFee) * totalBarHeight;
-                barPaint.setColor(s.getChartColor());
+                barPaint.setColor(s.getMainChartColor());
                 canvas.drawRect(
                         cx - barWidth / 2f,
                         currentBottom - segHeight,

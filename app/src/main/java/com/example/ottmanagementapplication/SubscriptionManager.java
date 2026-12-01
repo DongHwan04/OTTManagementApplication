@@ -2,6 +2,7 @@ package com.example.ottmanagementapplication;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.graphics.Color;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -13,6 +14,7 @@ import java.util.List;
 public class SubscriptionManager {
     private static final String PREFS = "ott_subscriptions";
     private static final String KEY = "items";
+    private static final String KEY_COLOR_INDEX = "color_index";
 
     private final SharedPreferences prefs;
 
@@ -25,6 +27,9 @@ public class SubscriptionManager {
     public void addSubscription(String name, String category,
                                 int monthlyPrice, int paymentDay) {
         JSONArray items = getSubscriptions();
+        ColorPallete cp = new ColorPallete();
+        int colorIndex = prefs.getInt(KEY_COLOR_INDEX, 0);
+        int chartColor = cp.colorAt(colorIndex);
 
         JSONObject item = new JSONObject();
         try {
@@ -33,8 +38,10 @@ public class SubscriptionManager {
             item.put("category", category);
             item.put("monthlyPrice", monthlyPrice);
             item.put("paymentDay", paymentDay);
+            item.put("mainChartColor", chartColor);
             items.put(item);
             save(items);
+            prefs.edit().putInt(KEY_COLOR_INDEX, colorIndex + 1).apply();
         } catch (JSONException e) {
             e.printStackTrace();
         }
@@ -88,8 +95,9 @@ public class SubscriptionManager {
             String category = obj.optString("category", "");
             int monthlyPrice = obj.optInt("monthlyPrice", 0);
             int paymentDay = obj.optInt("paymentDay", 1);
+            int mainChartColor = obj.optInt("mainChartColor", Color.parseColor("#FFFFFF"));
 
-            subscriptionItems.add(new SubscriptionItem(id, name, category, monthlyPrice, paymentDay));
+            subscriptionItems.add(new SubscriptionItem(id, name, category, monthlyPrice, paymentDay, mainChartColor));
         }
         return subscriptionItems;
     }

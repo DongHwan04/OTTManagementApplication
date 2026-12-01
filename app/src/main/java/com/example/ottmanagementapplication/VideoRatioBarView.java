@@ -90,7 +90,7 @@ public class VideoRatioBarView extends View {
                     ? (width - currentLeft)
                     : (width * (fee / (float) totalFee));
 
-            int startColor = item.getChartColor();
+            int startColor = item.getMainChartColor();
             int endColor = darkenColor(startColor, 0.72f);
 
             segmentPaint.setShader(new LinearGradient(
