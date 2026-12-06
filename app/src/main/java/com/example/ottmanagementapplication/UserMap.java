@@ -18,7 +18,7 @@ public class UserMap { // 사용자 데이터 관리 및 더미 데이터
         user2.addWatchedMovie(MovieList.getMovieById(4), 4.0f);
     }
 
-    // 사용자 등록. 이미 존재하는 ID라면 기존 사용자 반환
+    // 사용자 등록. 이미 존재하는 ID라면 기존 사용자 반환.
     public static User registerUser(int userId) {
         if (userId <= 0) {
             throw new IllegalArgumentException("사용자 ID는 1 이상이어야 합니다.");
