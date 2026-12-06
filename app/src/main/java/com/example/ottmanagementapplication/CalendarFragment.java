@@ -73,7 +73,7 @@ public class CalendarFragment extends Fragment {
         adapter = new CalendarAdapter(this::showDayDetailDialog);
         rvCalendarGrid.setAdapter(adapter);
 
-        initDummyBillingEvents();
+        loadEvents();
 
         View filterBar = view.findViewById(R.id.include_category_filter);
         new CategoryFilterHelper(filterBar, category -> {
@@ -84,12 +84,19 @@ public class CalendarFragment extends Fragment {
         refreshCalendar();
     }
 
-    private void initDummyBillingEvents() {
+    //실제 데이터 넣기
+    private void loadEvents() {
         allEvents.clear();
-        allEvents.add(new CalendarEvent("넷플릭스", "영상", 12, 14900, Color.parseColor("#FF5A5F")));
-        allEvents.add(new CalendarEvent("유튜브 프리미엄", "영상", 12, 14900, Color.parseColor("#FF5A5F")));
-        allEvents.add(new CalendarEvent("스포티파이", "음악", 25, 10900, Color.parseColor("#34C759")));
-        allEvents.add(new CalendarEvent("쿠팡플레이", "영상", 8, 7890, Color.parseColor("#3182F6")));
+        SubscriptionManager manager = new SubscriptionManager(requireContext());
+        for (SubscriptionItem item : manager.getSubscriptionList()) {
+            allEvents.add(new CalendarEvent(
+                    item.getName(),
+                    item.getCategory(),
+                    item.getPaymentDay(),
+                    item.getMonthlyPrice(),
+                    item.getMainChartColor()
+            ));
+        }
     }
 
     private void refreshCalendar() {

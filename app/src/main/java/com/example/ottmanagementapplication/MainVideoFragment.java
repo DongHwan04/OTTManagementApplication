@@ -79,8 +79,11 @@ public class MainVideoFragment extends Fragment {
             ratioBarView.setVideoSubscriptions(videoItems);
         }
 
-        //유저 아이디 입력
-        int userId = UserCurrent.getInstance(requireContext()).getUserId();
+        //유저 아이디와 객체 입력
+        //int userId = UserCurrent.getInstance(requireContext()).getUserId();
+        //User user = UserCurrent.getInstance(requireContext()).getCurrentUser();
+        int userId = 1;
+        User user = UserMap.getUserById(1);
 
         //1. recent adapter연결
         RecyclerView rvRecentVideos = view.findViewById(R.id.rv_recent_videos);
@@ -88,7 +91,7 @@ public class MainVideoFragment extends Fragment {
                 requireContext(), LinearLayoutManager.HORIZONTAL, false
         );
         rvRecentVideos.setLayoutManager(recentLayoutManager);
-        List<Movie> recentMovies = MovieList.getMovies();
+        List<Movie> recentMovies = user.getRecentMovies();
         VideoRecentAdapter videoRecentAdapter = new VideoRecentAdapter(recentMovies);
         rvRecentVideos.setAdapter(videoRecentAdapter);
 
@@ -108,7 +111,7 @@ public class MainVideoFragment extends Fragment {
                 requireContext(), LinearLayoutManager.HORIZONTAL, false
         );
         rvCommunityTop.setLayoutManager(communityTopLayoutManager);
-        List<Movie> topMovies = MovieList.getMovies();
+        List<Movie> topMovies = MovieList.getTopMovies();
         VideoCommunityTopAdapter communityTopAdapter = new VideoCommunityTopAdapter(topMovies);
         rvCommunityTop.setAdapter(communityTopAdapter);
     }

@@ -124,4 +124,22 @@ public class MovieList {
                 return "알 수 없는 플랫폼";
         }
     }
+
+    //topMovies리스트
+    public static List<Movie> getTopMovies() {
+        List<Movie> topMovies = new ArrayList<>();
+        topMovies.add(new Movie(2, "어벤져스", PLATFORM_DISNEY_PLUS, "액션",
+                "각자의 능력을 가진 영웅들이 힘을 합쳐 지구를 위협하는 적에 맞선다.",
+                4.7f, R.drawable.ic_disneyplus, 2012));
+
+        topMovies.add(new Movie(8, "매트릭스", PLATFORM_NETFLIX, "SF",
+                "현실이라고 믿었던 세계의 진실을 마주한 한 남자의 이야기.",
+                4.8f, R.drawable.ic_netflix, 1999));
+
+        topMovies.add(new Movie(6, "스파이더맨", PLATFORM_COUPANG_PLAY, "액션",
+                "평범한 학생이 특별한 능력을 얻고 영웅으로 성장하는 이야기.",
+                4.3f, R.drawable.ic_coupangplay, 2002));
+
+        return topMovies;
+    }
 }
