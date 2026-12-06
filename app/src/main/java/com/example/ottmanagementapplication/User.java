@@ -19,7 +19,7 @@ public class User {
         return userId;
     }
 
-    // 기존 추천 기능과의 호환성을 위해 기존 반환 형태 유지
+    // 기존 추천 기능과의 호환성을 위해 기존 반환 형태 유지.
     public Map<Movie, Float> getWatchedMovies() {
         return watchedMovies;
     }
