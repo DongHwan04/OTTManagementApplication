@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackgroundBorderless"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center"
+    android:minHeight="48dp"
+    android:orientation="vertical"
+    android:paddingVertical="10dp">
+
+    <!-- 서비스 아이콘 표준: MaterialCardView + ImageView -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/card_option_icon"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        app:cardBackgroundColor="@color/white"
+        app:cardCornerRadius="16dp"
+        app:cardElevation="0dp"
+        app:strokeColor="#E5E8EB"
+        app:strokeWidth="1.5dp">
+
+        <ImageView
+            android:id="@+id/iv_option_service_icon"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="구독 서비스 아이콘"
+            android:scaleType="centerCrop"
+            tools:src="@drawable/ic_youtube" />
+    </com.google.android.material.card.MaterialCardView>
+
+    <TextView
+        android:id="@+id/tv_option_service_name"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="#333D4B"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        tools:text="유튜브" />
+
+</LinearLayout>
