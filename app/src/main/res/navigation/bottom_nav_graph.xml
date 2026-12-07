@@ -134,6 +134,11 @@
             app:popEnterAnim="@anim/stay"
             app:popExitAnim="@anim/slide_out_bottom" />
     </fragment>
+    <fragment
+        android:id="@+id/communityDetailFragment"
+        android:name="com.example.ottmanagementapplication.CommunityDetailFragment"
+        android:label="CommunityDetailFragment"
+        tools:layout="@layout/fragment_community_detail" />
 
 
 </navigation>

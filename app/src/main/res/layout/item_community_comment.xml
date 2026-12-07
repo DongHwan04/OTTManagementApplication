@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="8dp"
+    app:cardBackgroundColor="#222222"
+    app:cardCornerRadius="14dp"
+    app:cardElevation="0dp"
+    app:strokeWidth="0dp">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="12dp">
+
+        <ImageView
+            android:id="@+id/iv_comment_user_avatar"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:contentDescription="댓글 작성자 프로필"
+            android:src="@drawable/ic_person_avatar"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/tv_comment_user_tag"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:textColor="@color/white"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            app:layout_constraintStart_toEndOf="@id/iv_comment_user_avatar"
+            app:layout_constraintTop_toTopOf="@id/iv_comment_user_avatar"
+            tools:text="User #1084" />
+
+        <TextView
+            android:id="@+id/tv_comment_author_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="18dp"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/bg_community_action_chip"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:paddingHorizontal="7dp"
+            android:text="작성자"
+            android:textColor="#4DD0B1"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="@id/tv_comment_user_tag"
+            app:layout_constraintStart_toEndOf="@id/tv_comment_user_tag"
+            app:layout_constraintTop_toTopOf="@id/tv_comment_user_tag"
+            tools:visibility="visible" />
+
+        <TextView
+            android:id="@+id/tv_comment_timestamp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_marginTop="2dp"
+            android:textColor="#8B95A1"
+            android:textSize="11sp"
+            app:layout_constraintStart_toEndOf="@id/iv_comment_user_avatar"
+            app:layout_constraintTop_toBottomOf="@id/tv_comment_user_tag"
+            tools:text="5분 전" />
+
+        <!-- 댓글 좋아요 버튼 (터치 높이 48dp 확보) -->
+        <FrameLayout
+            android:id="@+id/btn_comment_like"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:clickable="true"
+            android:focusable="true"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="28dp"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_community_action_chip"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="10dp">
+
+                <ImageView
+                    android:id="@+id/iv_comment_like_icon"
+                    android:layout_width="13dp"
+                    android:layout_height="13dp"
+                    android:contentDescription="댓글 좋아요"
+                    android:src="@drawable/ic_thumb_up"
+                    app:tint="#8B95A1" />
+
+                <TextView
+                    android:id="@+id/tv_comment_like_count"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:textColor="#E5E8EB"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    tools:text="4" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/tv_comment_content"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_marginTop="8dp"
+            android:lineSpacingExtra="3dp"
+            android:textColor="#E5E8EB"
+            android:textSize="13.5sp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/iv_comment_user_avatar"
+            app:layout_constraintTop_toBottomOf="@id/tv_comment_timestamp"
+            tools:text="굿" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</com.google.android.material.card.MaterialCardView>
