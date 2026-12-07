@@ -1,12 +1,13 @@
 package com.example.ottmanagementapplication;
 
 import android.content.Context;
-import android.graphics.Color;
 
 import androidx.annotation.NonNull;
 
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.List;
+import java.util.Map;
 
 public final class StatRepository {
 
@@ -24,19 +25,40 @@ public final class StatRepository {
 
         CACHED_STATS.clear();
 
-        List<SubscriptionItem> list = new SubscriptionManager(context).getSubscriptionList();
-        for (SubscriptionItem item : list) {
+        Calendar now = Calendar.getInstance();
+        Map<String, Long> usage = UsageStatsHelper.getMonthUsage(
+                context, now.get(Calendar.YEAR), now.get(Calendar.MONTH) + 1);
+
+        //실제 사용시간 갖고와서 효율 계산
+        for (SubscriptionItem item : new SubscriptionManager(context).getSubscriptionList()) {
+            float usageHours = 20f;
+            if (CATEGORY_MUSIC.equals(item.getCategory())) {
+                Long millis = usage.get(packageOf(item.getName()));
+                usageHours = millis == null ? 0f : millis / 3_600_000f;
+            }
+            int efficiency = Math.round(item.getMonthlyPrice() / Math.max(usageHours, 1f));
+
             CACHED_STATS.add(new SubscriptionStatItem(
                     item,
-                    R.drawable.ic_watcha, //TODO:이미지 받아오기
-                    4800, //효율 계산후 저장
-                    new float[]{0f, 0f, 0f, 0f}, //TODO:monthlyUsageHours
-                    new float[]{0f, 0f, 0f, 0f}, //TODO:monthlyEfficiencies
-                    "월간" //TODO:JSONArray에서 billingcycle도 받아 저장하기
+                    R.drawable.ic_watcha,
+                    efficiency,
+                    new float[]{0f, 0f, 0f, 0f},
+                    new float[]{0f, 0f, 0f, 0f},
+                    "월간"
             ));
         }
-
         isInitialized = true;
+    }
+
+    private static String packageOf(String name) {
+        String n = name.replace(" ", "").toLowerCase();
+        if (n.contains("스포티파이") || n.contains("spotify")) return "com.spotify.music";
+        if (n.contains("유튜브") || n.contains("youtube")) return "com.google.android.apps.youtube.music";
+        if (n.contains("멜론") || n.contains("melon")) return "com.iloen.melon"; // "melon" 추가
+        if (n.contains("지니") || n.contains("genie")) return "com.ktmusic.geniemusic";
+        if (n.contains("플로") || n.contains("flo")) return "skplanet.musicmate";
+        if (n.contains("바이브") || n.contains("vibe")) return "com.naver.vibe";
+        return "";
     }
 
     @NonNull

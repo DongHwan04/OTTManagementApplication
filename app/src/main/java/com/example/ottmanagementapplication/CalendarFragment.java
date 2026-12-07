@@ -34,8 +34,8 @@ public class CalendarFragment extends Fragment {
     private CalendarAdapter adapter;
     private TextView tvYearMonth;
 
-    private int currentYear = 2026;
-    private int currentMonth = 10;
+    private int currentYear = Calendar.getInstance().get(Calendar.YEAR);
+    private int currentMonth = Calendar.getInstance().get(Calendar.MONTH) + 1;
 
     @Nullable
     private String selectedCategory = null;
@@ -135,7 +135,8 @@ public class CalendarFragment extends Fragment {
             for (CalendarEvent event : allEvents) {
                 boolean matchCategory = (selectedCategory == null)
                         || event.getCategory().equals(selectedCategory);
-                if (matchCategory && event.getBillingDay() == day) {
+                int billingDay = Math.min(event.getBillingDay(), daysInCurrentMonth);
+                if (matchCategory && billingDay == day) {
                     dayEvents.add(event);
                 }
             }

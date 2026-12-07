@@ -126,7 +126,7 @@ public class SubscriptionManager {
 
     //1. 영화 월별 지출
     public int getVideoMonthlyExpend() {
-        return getCategoryMonthlyExpend("영화"); //카테고리 이름에 따라 변경
+        return getCategoryMonthlyExpend("영상"); //카테고리 이름에 따라 변경
     }
 
     //2. 음악 월별 지출

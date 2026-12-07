@@ -115,12 +115,17 @@ public class ProfileFragment extends Fragment {
 
     private void initAllSubscriptions() {
         allSubscriptions.clear();
-        List<SubscriptionItem> list = new SubscriptionManager(requireContext())
-                .getSubscriptionList();
-        for (SubscriptionItem item:list) {
+        List<SubscriptionStatItem> statList = StatRepository.getAllStats(requireContext());
+
+        for (SubscriptionStatItem stat : statList) {
             allSubscriptions.add(new ProfileSubscriptionItem(
-                    item.getName(), item.getCategory(), R.drawable.ic_watcha, item.getMonthlyPrice(), 4800,
-                    R.color.watcha_gradient_start, R.color.watcha_gradient_end
+                    stat.getName(),
+                    stat.getCategory(),
+                    stat.getIconResId(),
+                    stat.getMonthlyFeeKrw(),
+                    stat.getEfficiencyKrwPerHour(),
+                    R.color.watcha_gradient_start,
+                    R.color.watcha_gradient_end
             ));
         }
     }
