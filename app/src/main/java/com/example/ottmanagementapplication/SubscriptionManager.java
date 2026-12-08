@@ -17,10 +17,38 @@ public class SubscriptionManager {
     private static final String KEY_COLOR_INDEX = "color_index";
 
     private final SharedPreferences prefs;
+    private final UserCurrent userCurrent;
 
     public SubscriptionManager(Context context) {
         prefs = context.getApplicationContext()
                 .getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        userCurrent = UserCurrent.getInstance(context);
+        migrateOldData();
+    }
+
+    // 사용자별 저장 키
+    private String itemsKey() {
+        return KEY + "_" + userCurrent.getUserId();
+    }
+
+    private String colorKey() {
+        return KEY_COLOR_INDEX + "_" + userCurrent.getUserId();
+    }
+
+    // 계정 구분 전에 저장한 구독은 현재 사용자에게 한 번만 옮김
+    private void migrateOldData() {
+        if (!prefs.contains(KEY)) return;
+        prefs.edit()
+                .putString(itemsKey(), prefs.getString(KEY, "[]"))
+                .putInt(colorKey(), prefs.getInt(KEY_COLOR_INDEX, 0))
+                .remove(KEY)
+                .remove(KEY_COLOR_INDEX)
+                .apply();
+    }
+
+    // 현재 사용자의 구독 데이터 전체 삭제 (계정 삭제용)
+    public void clearCurrentUserData() {
+        prefs.edit().remove(itemsKey()).remove(colorKey()).apply();
     }
 
     // 구독 등록
@@ -28,7 +56,7 @@ public class SubscriptionManager {
                                 int monthlyPrice, int paymentDay) {
         JSONArray items = getSubscriptions();
         ColorPallete cp = new ColorPallete();
-        int colorIndex = prefs.getInt(KEY_COLOR_INDEX, 0);
+        int colorIndex = prefs.getInt(colorKey(), 0);
         int chartColor = cp.colorAt(colorIndex);
 
         JSONObject item = new JSONObject();
@@ -41,7 +69,7 @@ public class SubscriptionManager {
             item.put("mainChartColor", chartColor);
             items.put(item);
             save(items);
-            prefs.edit().putInt(KEY_COLOR_INDEX, colorIndex + 1).apply();
+            prefs.edit().putInt(colorKey(), colorIndex + 1).apply();
         } catch (JSONException e) {
             e.printStackTrace();
         }
@@ -49,7 +77,7 @@ public class SubscriptionManager {
 
     // 전체 구독 목록 조회
     public JSONArray getSubscriptions() {
-        String saved = prefs.getString(KEY, "[]");
+        String saved = prefs.getString(itemsKey(), "[]");
         try {
             return new JSONArray(saved);
         } catch (JSONException e) {
@@ -79,12 +107,12 @@ public class SubscriptionManager {
     }
 
     private void save(JSONArray items) {
-        prefs.edit().putString(KEY, items.toString()).apply();
+        prefs.edit().putString(itemsKey(), items.toString()).apply();
     }
 
     //리스트로 JSONArray형태의 구독정보객체 저장
     public List<SubscriptionItem> getSubscriptionList() {
-        List <SubscriptionItem> subscriptionItems = new ArrayList<>();
+        List<SubscriptionItem> subscriptionItems = new ArrayList<>();
         JSONArray array = getSubscriptions();
         for (int i = 0; i < array.length(); i++) {
             JSONObject obj = array.optJSONObject(i);
@@ -115,8 +143,7 @@ public class SubscriptionManager {
     //영화, 음악의 월별 지출 계산
     public int getCategoryMonthlyExpend(String targetCategory) {
         int total = 0;
-        List<SubscriptionItem> list = getSubscriptionList();
-        for (SubscriptionItem item:list) {
+        for (SubscriptionItem item : getSubscriptionList()) {
             if (item.getCategory() != null && item.getCategory().equals(targetCategory)) {
                 total += item.getMonthlyPrice();
             }

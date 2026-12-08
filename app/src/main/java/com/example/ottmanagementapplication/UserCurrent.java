@@ -11,8 +11,10 @@ public class UserCurrent { //현재 유저의 정보 및 상태를 전체에 전
     private UserCurrent(Context context) {
         prefs = context.getApplicationContext()
                 .getSharedPreferences("user_session_prefs", Context.MODE_PRIVATE);
-        int savedId = prefs.getInt("user_id", 1);
-        this.userCurrent = UserMap.registerUser(savedId);
+        int savedId = prefs.getInt("login_user_id", 0); // 0이면 로그인 안 됨
+        if (savedId > 0) {
+            this.userCurrent = UserMap.registerUser(savedId);
+        }
     }
 
     public static UserCurrent getInstance(Context context) {
@@ -27,11 +29,16 @@ public class UserCurrent { //현재 유저의 정보 및 상태를 전체에 전
     }
 
     public int getUserId() {
-        return userCurrent.getUserId();
+        return userCurrent == null ? 0 : userCurrent.getUserId();
     }
 
     public void setUserId(int userId) {
         this.userCurrent = UserMap.registerUser(userId);
-        prefs.edit().putInt("user_id", userId).apply();
+        prefs.edit().putInt("login_user_id", userId).apply();
+    }
+
+    public void logout() {
+        this.userCurrent = null;
+        prefs.edit().remove("login_user_id").apply();
     }
 }
