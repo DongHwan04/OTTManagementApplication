@@ -2,6 +2,8 @@ package com.example.ottmanagementapplication;
 
 import com.example.ottmanagementapplication.UserCurrent;
 import android.app.AlertDialog;
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
 import android.graphics.Shader;
@@ -110,17 +112,33 @@ public class ProfileFragment extends Fragment {
             refreshProfileStats();
         });
 
+        loadUserName();
         refreshProfileStats();
+    }
+
+    private SharedPreferences settingPrefs() {
+        return requireContext().getSharedPreferences("user_setting_prefs", Context.MODE_PRIVATE);
+    }
+
+    private void loadUserName() {
+        int userId = UserCurrent.getInstance(requireContext()).getUserId();
+        if (userId == 0) return;
+        tvUserName.setText(settingPrefs().getString("name_" + userId, "사용자 " + userId));
     }
 
     private void initAllSubscriptions() {
         allSubscriptions.clear();
-        List<SubscriptionItem> list = new SubscriptionManager(requireContext())
-                .getSubscriptionList();
-        for (SubscriptionItem item:list) {
+        List<SubscriptionStatItem> statList = StatRepository.getAllStats(requireContext());
+
+        for (SubscriptionStatItem stat : statList) {
             allSubscriptions.add(new ProfileSubscriptionItem(
-                    item.getName(), item.getCategory(), R.drawable.ic_watcha, item.getMonthlyPrice(), 4800,
-                    R.color.watcha_gradient_start, R.color.watcha_gradient_end
+                    stat.getName(),
+                    stat.getCategory(),
+                    stat.getIconResId(),
+                    stat.getMonthlyFeeKrw(),
+                    stat.getEfficiencyKrwPerHour(),
+                    R.color.watcha_gradient_start,
+                    R.color.watcha_gradient_end
             ));
         }
     }

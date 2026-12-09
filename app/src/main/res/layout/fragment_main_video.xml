@@ -14,7 +14,7 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <!-- 1. [비디오 총 금액] - [비디오 총 효율] 요약 카드 -->
+        <!-- 1. [비디오 총 금액] - [비디오 평균 효율] 요약 카드 -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -80,7 +80,7 @@
                     android:layout_marginHorizontal="10dp"
                     android:background="#E5E8EB" />
 
-                <!-- 우측: 비디오 총 효율 -->
+                <!-- 우측: 비디오 평균 효율 -->
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -91,7 +91,7 @@
                         android:id="@+id/tv_stats_total_video_efficient_description"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="이번 달 총 효율"
+                        android:text="이번달 평균효율"
                         android:textColor="#6B7684"
                         android:textSize="14sp"
                         app:layout_constraintStart_toStartOf="parent"

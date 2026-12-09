@@ -222,17 +222,8 @@ public class SubscriptionAddFragment extends Fragment {
         int monthlyPrice = "연간".equals(selectedCycle) ? Math.round(rawPrice / 12f) : rawPrice;
         String category = selectedCategory != null ? selectedCategory : "영상";
 
-        // 시스템 디자이너의 SubscriptionItem 모델 규격으로 객체만 생성
-        SubscriptionItem newItem = new SubscriptionItem(
-                System.currentTimeMillis(),
-                title,
-                category,
-                monthlyPrice,
-                selectedBillingDay,
-                selectedChartColor
-        );
-
-        // TODO: [시스템 담당자 영역] 생성된 newItem을 DB(SubscriptionManager 등)에 저장
+        new SubscriptionManager(requireContext())
+                .addSubscription(title, category, monthlyPrice, selectedBillingDay);
 
         Toast.makeText(requireContext(), title + " 구독이 등록되었습니다.", Toast.LENGTH_SHORT).show();
         NavHostFragment.findNavController(this).popBackStack();
