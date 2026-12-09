@@ -69,6 +69,9 @@ public class MainVideoFragment extends Fragment {
         tvTotalFeeValue.setText(numberFormat.format(totalAmount));
         tvTotalEfficientValue.setText(numberFormat.format(avgEfficiency));
 
+        tvTotalFeeValue.setText(numberFormat.format(totalAmount));
+        tvTotalEfficientValue.setText(numberFormat.format(avgEfficiency));
+
         // 3. 겹쳐진 원형 비디오 서비스 아이콘 나열
         LinearLayout llActiveIcons = view.findViewById(R.id.ll_active_video_icons);
         renderOverlappingVideoIcons(llActiveIcons, videoItems);
@@ -82,6 +85,7 @@ public class MainVideoFragment extends Fragment {
         //유저 아이디와 객체 입력
         //int userId = UserCurrent.getInstance(requireContext()).getUserId();
         //User user = UserCurrent.getInstance(requireContext()).getCurrentUser();
+        //현재 시청 기록을 따로 가져올 수 없기 때문에 이 부분에만 더미데이터 사용
         int userId = 1;
         User user = UserMap.getUserById(1);
 
