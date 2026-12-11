@@ -11,6 +11,11 @@ import com.example.ottmanagementapplication.databinding.ItemVideoCommunityTopBin
 import java.util.List;
 
 public class VideoCommunityTopAdapter extends RecyclerView.Adapter<VideoCommunityTopAdapter.ViewHolder> {
+    private OnMovieClickListener onMovieClickListener;
+
+    public void setOnMovieClickListener(OnMovieClickListener listener) {
+        this.onMovieClickListener = listener;
+    }
     private List<Movie> movieList;
     public VideoCommunityTopAdapter(List<Movie> movieList) {
         this.movieList = movieList;
@@ -41,6 +46,11 @@ public class VideoCommunityTopAdapter extends RecyclerView.Adapter<VideoCommunit
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Movie movie = movieList.get(position);
         holder.bind(movie);
+        holder.itemView.setOnClickListener(v -> {
+            if (onMovieClickListener != null) {
+                onMovieClickListener.onMovieClick(movie);
+            }
+        });
     }
 
     @Override

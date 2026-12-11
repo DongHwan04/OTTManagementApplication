@@ -9,7 +9,6 @@ import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -24,7 +23,6 @@ import java.util.Map;
 
 public class CommunityFragment extends Fragment {
 
-    private final List<CommunityPost> allPosts = new ArrayList<>();
     private final Map<String, TextView> typeChipMap = new LinkedHashMap<>();
 
     private CommunityAdapter adapter;
@@ -57,8 +55,16 @@ public class CommunityFragment extends Fragment {
                 NavHostFragment.findNavController(this).navigate(R.id.action_community_to_notification)
         );
 
+        View fabWrite = view.findViewById(R.id.fab_community_write);
+        if (fabWrite != null) {
+            fabWrite.setOnClickListener(v ->
+                    NavHostFragment.findNavController(this).navigate(R.id.action_community_to_post_add)
+            );
+        }
+
         adapter = new CommunityAdapter((post, position) -> {
             Bundle bundle = new Bundle();
+            bundle.putString(CommunityDetailFragment.ARG_POST_ID, post.getId());
             bundle.putString(CommunityDetailFragment.ARG_SERVICE_NAME, post.getServiceName());
             bundle.putString(CommunityDetailFragment.ARG_SERVICE_CATEGORY, post.getServiceCategory());
             bundle.putString(CommunityDetailFragment.ARG_POST_TYPE, post.getPostType());
@@ -73,8 +79,6 @@ public class CommunityFragment extends Fragment {
         });
         rvPosts.setAdapter(adapter);
 
-        initDummyPosts();
-
         View filterBar = view.findViewById(R.id.include_category_filter);
         new CategoryFilterHelper(filterBar, category -> {
             selectedServiceCategory = category;
@@ -85,11 +89,12 @@ public class CommunityFragment extends Fragment {
         applyCombinedFilter();
     }
 
-    private void initDummyPosts() {
-        allPosts.clear();
-        allPosts.add(new CommunityPost("1", "영상", "추천", "유튜브 프리미엄", R.drawable.ic_youtube,
-                "내용.", "#1024"));
-
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (adapter != null) {
+            applyCombinedFilter();
+        }
     }
 
     private void setupPostTypeChips(View root) {
@@ -122,7 +127,7 @@ public class CommunityFragment extends Fragment {
         }
 
         List<CommunityPost> filtered = new ArrayList<>();
-        for (CommunityPost post : allPosts) {
+        for (CommunityPost post : CommunityRepository.getAllPosts()) {
             boolean matchCategory = (selectedServiceCategory == null)
                     || post.getServiceCategory().equals(selectedServiceCategory);
             boolean matchType = "전체".equals(selectedPostType)

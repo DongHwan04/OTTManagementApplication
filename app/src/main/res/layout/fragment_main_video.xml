@@ -121,9 +121,10 @@
                         app:layout_constraintTop_toBottomOf="@id/tv_stats_total_video_efficient_description" />
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
-            </LinearLayout>        </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
-        <!-- 2. [사용중인 비디오 서비스 목록(아이콘만)] + [일자 막대 차트] 통합 카드 -->
+        <!-- 2. [사용중인 비디오 서비스 목록(아이콘만)] + [비율 막대 차트] 통합 카드 -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -141,27 +142,22 @@
                 android:orientation="vertical"
                 android:padding="16dp">
 
-
-                <!-- 비기능 가로 아이콘 컨테이너 -->
                 <HorizontalScrollView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="4dp"
                     android:scrollbars="none">
 
                     <LinearLayout
                         android:id="@+id/ll_active_video_icons"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
                         android:clipToPadding="false"
-                        android:paddingEnd="8dp"/>
+                        android:orientation="horizontal"
+                        android:paddingEnd="8dp" />
 
                 </HorizontalScrollView>
 
-
-
-                <!-- 일자 막대 차트 시각화 전용 블록 (추후 차트 삽입) -->
                 <com.example.ottmanagementapplication.VideoRatioBarView
                     android:id="@+id/view_video_ratio_bar"
                     android:layout_width="match_parent"
@@ -171,6 +167,7 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- 3. [필터 바 + 최근 본 영상 + 추천 콘텐츠 + 커뮤니티 언급 TOP] 통합 카드 -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -181,15 +178,99 @@
             app:cardElevation="0dp"
             app:strokeColor="#E5E8EB"
             app:strokeWidth="2dp">
+
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
+                android:layout_height="wrap_content"
                 android:orientation="vertical">
+
+                <!-- 3-1. 플랫폼 / 장르 2단 필터 영역 -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingTop="16dp"
+                    android:paddingBottom="14dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="16dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="콘텐츠 필터"
+                            android:textColor="#191F28"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tv_video_filter_reset"
+                            android:layout_width="wrap_content"
+                            android:layout_height="28dp"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center"
+                            android:paddingHorizontal="8dp"
+                            android:text="초기화"
+                            android:textColor="#6B7684"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            android:visibility="gone"
+                            tools:visibility="visible" />
+                    </LinearLayout>
+
+                    <!-- 플랫폼(OTT) 필터 가로 스크롤 -->
+                    <HorizontalScrollView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:clipToPadding="false"
+                        android:paddingHorizontal="16dp"
+                        android:scrollbars="none">
+
+                        <LinearLayout
+                            android:id="@+id/ll_video_platform_filters"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal" />
+                    </HorizontalScrollView>
+
+                    <!-- 장르 필터 가로 스크롤 -->
+                    <HorizontalScrollView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:clipToPadding="false"
+                        android:paddingHorizontal="16dp"
+                        android:scrollbars="none">
+
+                        <LinearLayout
+                            android:id="@+id/ll_video_genre_filters"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal" />
+                    </HorizontalScrollView>
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginHorizontal="16dp"
+                    android:background="#E5E8EB" />
+
+                <!-- 3-2. [최근 본 영상] 섹션 -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16dp"
-                    android:layout_marginTop="24dp"
+                    android:layout_marginTop="18dp"
                     android:text="최근 본 영상"
                     android:textColor="#191F28"
                     android:textSize="16sp"
@@ -206,12 +287,25 @@
                     app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
                     tools:listitem="@layout/item_video_recent" />
 
-                <!-- 4. [추천] 섹션 -->
+                <TextView
+                    android:id="@+id/tv_recent_videos_empty"
+                    android:layout_width="match_parent"
+                    android:layout_height="64dp"
+                    android:layout_marginHorizontal="16dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_video_filter_chip"
+                    android:gravity="center"
+                    android:text="선택한 필터 조건에 맞는 최근 본 영상이 없습니다."
+                    android:textColor="#8B95A1"
+                    android:textSize="13sp"
+                    android:visibility="gone" />
+
+                <!-- 3-3. [추천 콘텐츠] 섹션 -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16dp"
-                    android:layout_marginTop="24dp"
+                    android:layout_marginTop="22dp"
                     android:text="추천 콘텐츠"
                     android:textColor="#191F28"
                     android:textSize="16sp"
@@ -228,18 +322,32 @@
                     app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
                     tools:listitem="@layout/item_video_recommend" />
 
-                <!-- 5. [커뮤니티 언급 TOP] 섹션 -->
+                <TextView
+                    android:id="@+id/tv_recommended_videos_empty"
+                    android:layout_width="match_parent"
+                    android:layout_height="64dp"
+                    android:layout_marginHorizontal="16dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_video_filter_chip"
+                    android:gravity="center"
+                    android:text="선택한 필터 조건에 맞는 추천 콘텐츠가 없습니다."
+                    android:textColor="#8B95A1"
+                    android:textSize="13sp"
+                    android:visibility="gone" />
+
+                <!-- 3-4. [커뮤니티 언급 TOP] 섹션 -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16dp"
-                    android:layout_marginTop="24dp"
+                    android:layout_marginTop="22dp"
                     android:text="커뮤니티 언급 TOP"
                     android:textColor="#191F28"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_community_top_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="16dp"
@@ -263,11 +371,23 @@
                         tools:listitem="@layout/item_video_community_top" />
 
                 </com.google.android.material.card.MaterialCardView>
+
+                <TextView
+                    android:id="@+id/tv_community_top_empty"
+                    android:layout_width="match_parent"
+                    android:layout_height="64dp"
+                    android:layout_marginHorizontal="16dp"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginBottom="16dp"
+                    android:background="@drawable/bg_video_filter_chip"
+                    android:gravity="center"
+                    android:text="선택한 필터 조건에 맞는 커뮤니티 언급 콘텐츠가 없습니다."
+                    android:textColor="#8B95A1"
+                    android:textSize="13sp"
+                    android:visibility="gone" />
             </LinearLayout>
 
         </com.google.android.material.card.MaterialCardView>
-
-
 
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>
