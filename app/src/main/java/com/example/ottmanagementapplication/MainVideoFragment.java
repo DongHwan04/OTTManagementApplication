@@ -1,7 +1,5 @@
 package com.example.ottmanagementapplication;
 
-import static com.google.android.material.internal.ViewUtils.dpToPx;
-
 import android.graphics.Color;
 import android.graphics.LinearGradient;
 import android.graphics.Shader;
@@ -25,18 +23,33 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.card.MaterialCardView;
 
 import java.text.NumberFormat;
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
 public class MainVideoFragment extends Fragment {
+
     private final NumberFormat numberFormat = NumberFormat.getNumberInstance(Locale.KOREA);
+
+    private RecyclerView rvRecentVideos;
+    private RecyclerView rvRecommendVideos;
+    private RecyclerView rvCommunityTop;
+
+    private TextView tvRecentEmpty;
+    private TextView tvRecommendEmpty;
+    private View cardCommunityTopContainer;
+    private TextView tvCommunityTopEmpty;
+
+    private List<Movie> allRecentMovies = new ArrayList<>();
+    private List<Movie> allRecommendMovies = new ArrayList<>();
+    private List<Movie> allTopMovies = new ArrayList<>();
+    private VideoFilterHelper videoFilterHelper;
 
     public MainVideoFragment() {
     }
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         return inflater.inflate(R.layout.fragment_main_video, container, false);
     }
@@ -54,7 +67,7 @@ public class MainVideoFragment extends Fragment {
         applyTextGradient(tvTotalFeeUnit, R.color.krw_gradient_start, R.color.krw_gradient_end);
         applyTextGradient(tvTotalEfficientUnit, R.color.eff_gradient_start, R.color.eff_gradient_end);
 
-        // 2. 공용 더미 저장소에서 "영상" 카테고리 데이터 조회
+        // 2. StatRepository에서 "영상" 카테고리 데이터 조회
         List<SubscriptionStatItem> videoItems =
                 StatRepository.getStatsByCategory(requireContext(), StatRepository.CATEGORY_VIDEO);
 
@@ -69,9 +82,6 @@ public class MainVideoFragment extends Fragment {
         tvTotalFeeValue.setText(numberFormat.format(totalAmount));
         tvTotalEfficientValue.setText(numberFormat.format(avgEfficiency));
 
-        tvTotalFeeValue.setText(numberFormat.format(totalAmount));
-        tvTotalEfficientValue.setText(numberFormat.format(avgEfficiency));
-
         // 3. 겹쳐진 원형 비디오 서비스 아이콘 나열
         LinearLayout llActiveIcons = view.findViewById(R.id.ll_active_video_icons);
         renderOverlappingVideoIcons(llActiveIcons, videoItems);
@@ -82,43 +92,91 @@ public class MainVideoFragment extends Fragment {
             ratioBarView.setVideoSubscriptions(videoItems);
         }
 
-        //유저 아이디와 객체 입력
-        //int userId = UserCurrent.getInstance(requireContext()).getUserId();
-        //User user = UserCurrent.getInstance(requireContext()).getCurrentUser();
-        //현재 시청 기록을 따로 가져올 수 없기 때문에 이 부분에만 더미데이터 사용
+        // 5. 콘텐츠 섹션 RecyclerView 및 빈 상태 뷰 초기화
+        rvRecentVideos = view.findViewById(R.id.rv_recent_videos);
+        rvRecommendVideos = view.findViewById(R.id.rv_recommended_videos);
+        rvCommunityTop = view.findViewById(R.id.rv_community_top);
+
+        tvRecentEmpty = view.findViewById(R.id.tv_recent_videos_empty);
+        tvRecommendEmpty = view.findViewById(R.id.tv_recommended_videos_empty);
+        cardCommunityTopContainer = view.findViewById(R.id.card_community_top_container);
+        tvCommunityTopEmpty = view.findViewById(R.id.tv_community_top_empty);
+
+        rvRecentVideos.setLayoutManager(
+                new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false));
+        rvRecommendVideos.setLayoutManager(
+                new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false));
+        rvCommunityTop.setLayoutManager(
+                new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false));
+
+        // 6. 유저 시청 기록 / 추천 / 커뮤니티 TOP 원본 데이터 로드
         int userId = 1;
-        User user = UserMap.getUserById(1);
+        User user = UserMap.getUserById(userId);
+        if (user != null && user.getRecentMovies() != null) {
+            allRecentMovies = user.getRecentMovies();
+        }
+        allRecommendMovies = new MovieRecommender(userId).recommend();
+        allTopMovies = MovieList.getTopMovies();
 
-        //1. recent adapter연결
-        RecyclerView rvRecentVideos = view.findViewById(R.id.rv_recent_videos);
-        LinearLayoutManager recentLayoutManager = new LinearLayoutManager(
-                requireContext(), LinearLayoutManager.HORIZONTAL, false
-        );
-        rvRecentVideos.setLayoutManager(recentLayoutManager);
-        List<Movie> recentMovies = user.getRecentMovies();
-        VideoRecentAdapter videoRecentAdapter = new VideoRecentAdapter(recentMovies);
-        rvRecentVideos.setAdapter(videoRecentAdapter);
+        // 7. 플랫폼 + 장르 2단 필터 헬퍼 연결 및 초기 목록 바인딩
+        LinearLayout llPlatformFilters = view.findViewById(R.id.ll_video_platform_filters);
+        LinearLayout llGenreFilters = view.findViewById(R.id.ll_video_genre_filters);
+        TextView tvFilterReset = view.findViewById(R.id.tv_video_filter_reset);
 
-        //2. recommend adapter연결
-        RecyclerView rvRecommendVideos = view.findViewById(R.id.rv_recommended_videos);
-        LinearLayoutManager recommendLayoutManager = new LinearLayoutManager(
-                requireContext(), LinearLayoutManager.HORIZONTAL, false
+        videoFilterHelper = new VideoFilterHelper(
+                requireContext(),
+                llPlatformFilters,
+                llGenreFilters,
+                tvFilterReset,
+                (selectedPlatformId, selectedGenre) -> applyMovieFilters()
         );
-        rvRecommendVideos.setLayoutManager(recommendLayoutManager);
-        List<Movie> recommendMovies = new MovieRecommender(userId).recommend();
-        VideoRecommendAdapter videoRecommendAdapter = new VideoRecommendAdapter(recommendMovies);
-        rvRecommendVideos.setAdapter(videoRecommendAdapter);
 
-        //3. communityTop adapter연결
-        RecyclerView rvCommunityTop = view.findViewById(R.id.rv_community_top);
-        LinearLayoutManager communityTopLayoutManager = new LinearLayoutManager(
-                requireContext(), LinearLayoutManager.HORIZONTAL, false
-        );
-        rvCommunityTop.setLayoutManager(communityTopLayoutManager);
-        List<Movie> topMovies = MovieList.getTopMovies();
-        VideoCommunityTopAdapter communityTopAdapter = new VideoCommunityTopAdapter(topMovies);
-        rvCommunityTop.setAdapter(communityTopAdapter);
+        applyMovieFilters();
     }
+
+    private void applyMovieFilters() {
+        List<Movie> filteredRecent = videoFilterHelper.filterMovies(allRecentMovies);
+        List<Movie> filteredRecommend = videoFilterHelper.filterMovies(allRecommendMovies);
+        List<Movie> filteredTop = videoFilterHelper.filterMovies(allTopMovies);
+
+        // 1) 최근 본 영상 갱신
+        rvRecentVideos.setAdapter(new VideoRecentAdapter(filteredRecent));
+        rvRecentVideos.setVisibility(filteredRecent.isEmpty() ? View.GONE : View.VISIBLE);
+        if (tvRecentEmpty != null) {
+            tvRecentEmpty.setVisibility(filteredRecent.isEmpty() ? View.VISIBLE : View.GONE);
+        }
+
+        // 2) 추천 콘텐츠 갱신
+        rvRecommendVideos.setAdapter(new VideoRecommendAdapter(filteredRecommend));
+        rvRecommendVideos.setVisibility(filteredRecommend.isEmpty() ? View.GONE : View.VISIBLE);
+        if (tvRecommendEmpty != null) {
+            tvRecommendEmpty.setVisibility(filteredRecommend.isEmpty() ? View.VISIBLE : View.GONE);
+        }
+
+        // 3) 커뮤니티 언급 TOP 갱신
+        rvCommunityTop.setAdapter(new VideoCommunityTopAdapter(filteredTop));
+        if (cardCommunityTopContainer != null) {
+            cardCommunityTopContainer.setVisibility(filteredTop.isEmpty() ? View.GONE : View.VISIBLE);
+        }
+        if (tvCommunityTopEmpty != null) {
+            tvCommunityTopEmpty.setVisibility(filteredTop.isEmpty() ? View.VISIBLE : View.GONE);
+        }
+        OnMovieClickListener movieClickListener = movie ->
+                MovieDetailBottomSheet.show(getChildFragmentManager(), movie);
+
+        VideoRecentAdapter recentAdapter = new VideoRecentAdapter(filteredRecent);
+        recentAdapter.setOnMovieClickListener(movieClickListener);
+        rvRecentVideos.setAdapter(recentAdapter);
+
+        VideoRecommendAdapter recommendAdapter = new VideoRecommendAdapter(filteredRecommend);
+        recommendAdapter.setOnMovieClickListener(movieClickListener);
+        rvRecommendVideos.setAdapter(recommendAdapter);
+
+        VideoCommunityTopAdapter topAdapter = new VideoCommunityTopAdapter(filteredTop);
+        topAdapter.setOnMovieClickListener(movieClickListener);
+        rvCommunityTop.setAdapter(topAdapter);
+    }
+
     private void renderOverlappingVideoIcons(LinearLayout container, List<SubscriptionStatItem> items) {
         container.removeAllViews();
         int sizePx = dpToPx(34);
@@ -169,6 +227,7 @@ public class MainVideoFragment extends Fragment {
         paint.setShader(shader);
         textView.invalidate();
     }
+
     private int dpToPx(int dp) {
         return Math.round(dp * getResources().getDisplayMetrics().density);
     }

@@ -35,6 +35,7 @@ import java.util.List;
 
 public class CommunityDetailFragment extends Fragment {
 
+    public static final String ARG_POST_ID = "arg_post_id";
     public static final String ARG_SERVICE_NAME = "arg_service_name";
     public static final String ARG_SERVICE_CATEGORY = "arg_service_category";
     public static final String ARG_POST_TYPE = "arg_post_type";
@@ -53,6 +54,9 @@ public class CommunityDetailFragment extends Fragment {
     private int dislikeCount = 1;
     private String postAuthorTag = "User #0421";
 
+    @Nullable
+    private CommunityPost targetPost;
+
     private LinearLayout llLikeChip;
     private ImageView ivLikeIcon;
     private TextView tvLikeLabel;
@@ -68,7 +72,7 @@ public class CommunityDetailFragment extends Fragment {
     private EditText etCommentInput;
     private NestedScrollView nestedScrollView;
 
-    private final List<CommunityComment> commentList = new ArrayList<>();
+    private List<CommunityComment> commentList = new ArrayList<>();
     private CommunityCommentAdapter commentAdapter;
 
     @Nullable
@@ -112,41 +116,48 @@ public class CommunityDetailFragment extends Fragment {
         etCommentInput = view.findViewById(R.id.et_community_comment_input);
         MaterialCardView btnSendComment = view.findViewById(R.id.btn_community_comment_send);
 
-        // 1. 전달받은 게시글 인자 또는 기본 더미 데이터 바인딩
         Bundle args = getArguments();
+        String postId = args != null ? args.getString(ARG_POST_ID) : null;
+        targetPost = CommunityRepository.getPostById(postId);
+
         String serviceName = args != null ? args.getString(ARG_SERVICE_NAME, "서비스") : "서비스";
         String serviceCategory = args != null ? args.getString(ARG_SERVICE_CATEGORY, "카테고리") : "카테고리";
         String postType = args != null ? args.getString(ARG_POST_TYPE, "추천") : "추천";
         postAuthorTag = args != null ? args.getString(ARG_USER_TAG, "User #0421") : "User #0421";
         String title = args != null ? args.getString(ARG_TITLE, "제목") : "제목";
-        String content = args != null
-                ? args.getString(ARG_CONTENT, "")
-                : "";
-        likeCount = args != null ? args.getInt(ARG_LIKE_COUNT, 24) : 24;
-        dislikeCount = args != null ? args.getInt(ARG_DISLIKE_COUNT, 1) : 1;
-
+        String content = args != null ? args.getString(ARG_CONTENT, "") : "";
         int iconResId = args != null
                 ? args.getInt("arg_service_icon_res_id", R.drawable.ic_youtube)
                 : R.drawable.ic_youtube;
+
+        if (targetPost != null) {
+            likeCount = targetPost.getLikeCount();
+            dislikeCount = targetPost.getDislikeCount();
+            reactionState = targetPost.getReactionState();
+            commentList = targetPost.getComments();
+        } else {
+            likeCount = args != null ? args.getInt(ARG_LIKE_COUNT, 24) : 24;
+            dislikeCount = args != null ? args.getInt(ARG_DISLIKE_COUNT, 1) : 1;
+            commentList = new ArrayList<>();
+        }
+
         ivServiceIcon.setImageResource(iconResId);
         tvServiceName.setText(serviceName);
         tvServiceCategory.setText(serviceCategory);
         tvPostTypeBadge.setText(postType);
-        tvPostMeta.setText(postAuthorTag + " · 15분 전 · 조회 128");
+        tvPostMeta.setText(postAuthorTag + " · "
+                + (targetPost != null ? targetPost.getTimestamp() : "15분 전")
+                + " · 조회 " + (targetPost != null ? targetPost.getViewCount() : 128));
         tvPostTitle.setText(title);
         tvPostContent.setText(content);
 
-        // 2. 툴바 이벤트
         ibBack.setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());
         ibMore.setOnClickListener(v -> showPostOptionsDialog());
 
-        // 3. 좋아요 / 싫어요 토글 이벤트
         updateReactionUi();
         btnLike.setOnClickListener(v -> onReactionClicked(REACTION_LIKE));
         btnDislike.setOnClickListener(v -> onReactionClicked(REACTION_DISLIKE));
 
-        // 4. 댓글 목록 초기화 및 등록 이벤트
-        initDummyComments();
         commentAdapter = new CommunityCommentAdapter();
         rvComments.setAdapter(commentAdapter);
         commentAdapter.submitList(commentList);
@@ -164,18 +175,22 @@ public class CommunityDetailFragment extends Fragment {
 
     private void onReactionClicked(int targetReaction) {
         if (reactionState == targetReaction) {
-            // 이미 누른 버튼 재클릭 시 취소
             if (targetReaction == REACTION_LIKE) likeCount--;
             else dislikeCount--;
             reactionState = REACTION_NONE;
         } else {
-            // 반대 리액션이 눌려 있었다면 먼저 차감
             if (reactionState == REACTION_LIKE) likeCount--;
             else if (reactionState == REACTION_DISLIKE) dislikeCount--;
 
             if (targetReaction == REACTION_LIKE) likeCount++;
             else dislikeCount++;
             reactionState = targetReaction;
+        }
+
+        if (targetPost != null) {
+            targetPost.setLikeCount(likeCount);
+            targetPost.setDislikeCount(dislikeCount);
+            targetPost.setReactionState(reactionState);
         }
         updateReactionUi();
     }
@@ -202,15 +217,6 @@ public class CommunityDetailFragment extends Fragment {
         ImageViewCompat.setImageTintList(ivDislikeIcon, ColorStateList.valueOf(dislikeColor));
         tvDislikeLabel.setTextColor(dislikeColor);
         tvDislikeCount.setTextColor(isDisliked ? dislikeColor : Color.WHITE);
-    }
-
-    private void initDummyComments() {
-        commentList.clear();
-        commentList.add(new CommunityComment(
-                1L, "User #1084", "10분 전",
-                "오",
-                false, 4, false
-        ));
     }
 
     private void submitNewComment() {

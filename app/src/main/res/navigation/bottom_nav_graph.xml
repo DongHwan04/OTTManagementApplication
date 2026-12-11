@@ -82,6 +82,13 @@
             app:exitAnim="@anim/stay"
             app:popEnterAnim="@anim/stay"
             app:popExitAnim="@anim/slide_out_bottom" />
+        <action
+            android:id="@+id/action_community_to_post_add"
+            app:destination="@id/communityPostCreateFragment"
+            app:enterAnim="@anim/slide_in_bottom"
+            app:exitAnim="@anim/stay"
+            app:popEnterAnim="@anim/stay"
+            app:popExitAnim="@anim/slide_out_bottom" />
     </fragment>
     <fragment
         android:id="@+id/setting_bottom_nav"
@@ -139,6 +146,11 @@
         android:name="com.example.ottmanagementapplication.CommunityDetailFragment"
         android:label="CommunityDetailFragment"
         tools:layout="@layout/fragment_community_detail" />
+    <fragment
+        android:id="@+id/communityPostCreateFragment"
+        android:name="com.example.ottmanagementapplication.CommunityPostCreateFragment"
+        android:label="CommunityPostCreateFragment"
+        tools:layout="@layout/fragment_community_post_create" />
 
 
 </navigation>

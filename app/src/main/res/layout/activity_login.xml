@@ -1,35 +1,90 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/white"
     android:fitsSystemWindows="true"
     android:gravity="center"
     android:orientation="vertical"
     android:padding="32dp">
 
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="6dp"
+        android:text="로그인"
+        android:textColor="#191F28"
+        android:textSize="26sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="28dp"
+        android:text="구독 관리 서비스를 이용하려면 로그인하세요."
+        android:textColor="#8B95A1"
+        android:textSize="14sp" />
+
     <EditText
         android:id="@+id/et_login_id"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="52dp"
+        android:layout_marginBottom="12dp"
+        android:background="@drawable/bg_login_input"
         android:hint="아이디"
-        android:inputType="text" />
+        android:imeOptions="actionNext"
+        android:importantForAutofill="no"
+        android:inputType="text"
+        android:maxLines="1"
+        android:paddingHorizontal="16dp"
+        android:textColor="#191F28"
+        android:textColorHint="#8B95A1"
+        android:textSize="15sp" />
 
     <EditText
         android:id="@+id/et_login_password"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="52dp"
+        android:layout_marginBottom="20dp"
+        android:background="@drawable/bg_login_input"
         android:hint="비밀번호"
-        android:inputType="textPassword" />
+        android:imeOptions="actionDone"
+        android:importantForAutofill="no"
+        android:inputType="textPassword"
+        android:maxLines="1"
+        android:paddingHorizontal="16dp"
+        android:textColor="#191F28"
+        android:textColorHint="#8B95A1"
+        android:textSize="15sp" />
 
     <Button
         android:id="@+id/btn_login"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="로그인" />
+        android:layout_height="52dp"
+        android:layout_marginBottom="10dp"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:stateListAnimator="@null"
+        android:text="로그인"
+        android:textColor="@color/white"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        app:backgroundTint="#222222"
+        app:cornerRadius="12dp" />
 
     <Button
         android:id="@+id/btn_register"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="회원가입" />
+        android:layout_height="52dp"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:stateListAnimator="@null"
+        android:text="회원가입"
+        android:textColor="#4E5968"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        app:backgroundTint="#F2F4F6"
+        app:cornerRadius="12dp" />
+
 </LinearLayout>

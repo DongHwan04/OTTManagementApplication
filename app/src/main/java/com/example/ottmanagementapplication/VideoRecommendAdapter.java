@@ -12,6 +12,11 @@ import com.example.ottmanagementapplication.databinding.ItemVideoRecommendBindin
 import java.util.List;
 
 public class VideoRecommendAdapter extends RecyclerView.Adapter<VideoRecommendAdapter.ViewHolder> {
+    private OnMovieClickListener onMovieClickListener;
+
+    public void setOnMovieClickListener(OnMovieClickListener listener) {
+        this.onMovieClickListener = listener;
+    }
     private List<Movie> movieList;
     public VideoRecommendAdapter(List<Movie> movieList) {
         this.movieList = movieList;
@@ -42,6 +47,11 @@ public class VideoRecommendAdapter extends RecyclerView.Adapter<VideoRecommendAd
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Movie movie = movieList.get(position);
         holder.bind(movie);
+        holder.itemView.setOnClickListener(v -> {
+            if (onMovieClickListener != null) {
+                onMovieClickListener.onMovieClick(movie);
+            }
+        });
     }
 
     @Override
