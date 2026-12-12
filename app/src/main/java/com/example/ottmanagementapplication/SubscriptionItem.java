@@ -43,4 +43,10 @@ public class SubscriptionItem { //구독 정보 관련 클래스입니다 ex) Ne
     public int getMainChartColor() {
         return mainChartColor;
     }
-}
+    private int billingMonth;
+
+    public int getBillingMonth() { return billingMonth;}
+
+    public void setBillingMonth(int billingMonth) {
+        this.billingMonth = billingMonth;
+    }}
