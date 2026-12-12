@@ -222,8 +222,9 @@ public class SubscriptionAddFragment extends Fragment {
         int monthlyPrice = "연간".equals(selectedCycle) ? Math.round(rawPrice / 12f) : rawPrice;
         String category = selectedCategory != null ? selectedCategory : "영상";
 
+        int billingMonth = "연간".equals(selectedCycle) ? selectedBillingMonth : 0;
         new SubscriptionManager(requireContext())
-                .addSubscription(title, category, monthlyPrice, selectedBillingDay);
+                .addSubscription(title, category, monthlyPrice, selectedBillingDay, billingMonth);
 
         Toast.makeText(requireContext(), title + " 구독이 등록되었습니다.", Toast.LENGTH_SHORT).show();
         NavHostFragment.findNavController(this).popBackStack();

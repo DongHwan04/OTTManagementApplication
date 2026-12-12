@@ -1,5 +1,7 @@
 package com.example.ottmanagementapplication;
 
+import android.Manifest;
+import android.os.Build;
 import android.os.Bundle;
 
 import androidx.activity.EdgeToEdge;
@@ -55,6 +57,9 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
-
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
+        }
+        BillingAlarmReceiver.schedule(this);
     }
 }

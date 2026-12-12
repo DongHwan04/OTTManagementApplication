@@ -18,6 +18,7 @@ public class SubscriptionManager {
 
     private final SharedPreferences prefs;
     private final UserCurrent userCurrent;
+    private int billingMonth;
 
     public SubscriptionManager(Context context) {
         prefs = context.getApplicationContext()
@@ -53,7 +54,7 @@ public class SubscriptionManager {
 
     // 구독 등록
     public void addSubscription(String name, String category,
-                                int monthlyPrice, int paymentDay) {
+                                int monthlyPrice, int paymentDay, int billingMonth) {
         JSONArray items = getSubscriptions();
         ColorPallete cp = new ColorPallete();
         int colorIndex = prefs.getInt(colorKey(), 0);
@@ -67,6 +68,7 @@ public class SubscriptionManager {
             item.put("monthlyPrice", monthlyPrice);
             item.put("paymentDay", paymentDay);
             item.put("mainChartColor", chartColor);
+            item.put("billingMonth", billingMonth);
             items.put(item);
             save(items);
             prefs.edit().putInt(colorKey(), colorIndex + 1).apply();
@@ -125,7 +127,9 @@ public class SubscriptionManager {
             int paymentDay = obj.optInt("paymentDay", 1);
             int mainChartColor = obj.optInt("mainChartColor", Color.parseColor("#FFFFFF"));
 
-            subscriptionItems.add(new SubscriptionItem(id, name, category, monthlyPrice, paymentDay, mainChartColor));
+            SubscriptionItem sub = new SubscriptionItem(id, name, category, monthlyPrice, paymentDay, mainChartColor);
+            sub.setBillingMonth(obj.optInt("billingMonth", 0));
+            subscriptionItems.add(sub);
         }
         return subscriptionItems;
     }
@@ -160,4 +164,6 @@ public class SubscriptionManager {
     public int getMusicMonthlyExpend() {
         return getCategoryMonthlyExpend("음악"); //카테고리 이름에 따라 변경
     }
+    public int getBillingMonth() { return billingMonth; }
+    public void setBillingMonth(int billingMonth) { this.billingMonth = billingMonth; }
 }
