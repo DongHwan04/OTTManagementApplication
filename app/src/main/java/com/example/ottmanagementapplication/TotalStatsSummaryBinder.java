@@ -91,27 +91,47 @@ public class TotalStatsSummaryBinder {
     }
 
     private void refreshSortedData() {
-        List<SubscriptionStatItem> sorted = new ArrayList<>(currentItems);
+        List<SubscriptionStatItem> sortedList = new ArrayList<>(currentItems);
+
         if (sortByPriceDesc) {
-            Collections.sort(sorted, (a, b) -> Integer.compare(b.getMonthlyFeeKrw(), a.getMonthlyFeeKrw()));
+            // 가격 높은 순 정렬
+            Collections.sort(sortedList, (a, b) -> b.getMonthlyFeeKrw() - a.getMonthlyFeeKrw());
         } else {
-            Collections.sort(sorted, (a, b) -> Integer.compare(a.getEfficiencyKrwPerHour(), b.getEfficiencyKrwPerHour()));
+            // 시간당 비용(원/시간) 낮은 순 정렬, 사용 기록 없는 건 뒤로 보냄
+            Collections.sort(sortedList, (a, b) -> {
+                if (a.hasUsage() && !b.hasUsage()) {
+                    return -1;
+                }
+                if (!a.hasUsage() && b.hasUsage()) {
+                    return 1;
+                }
+                return Integer.compare(a.getEfficiencyKrwPerHour(), b.getEfficiencyKrwPerHour());
+            });
         }
 
-        int totalAmount = 0;
-        int effSum = 0;
-        for (SubscriptionStatItem item : sorted) {
-            totalAmount += item.getMonthlyFeeKrw();
-            effSum += item.getEfficiencyKrwPerHour();
+        int totalFee = 0;
+        int efficiencyTotal = 0;
+        int activeCount = 0;
+
+        for (SubscriptionStatItem item : sortedList) {
+            totalFee += item.getMonthlyFeeKrw();
+            if (item.hasUsage()) {
+                efficiencyTotal += item.getEfficiencyKrwPerHour();
+                activeCount++;
+            }
         }
-        int avgEfficiency = sorted.isEmpty() ? 0 : Math.round((float) effSum / sorted.size());
 
-        tvTotalAmountValue.setText(numberFormat.format(totalAmount));
-        tvTotalEfficientValue.setText(numberFormat.format(avgEfficiency));
+        tvTotalAmountValue.setText(numberFormat.format(totalFee));
 
-        chartPagerAdapter.submitData(sorted, currentDeltas);
-        // sortByPriceDesc == false(효율순)일 때 하단 막대 및 수치를 효율 모드로 전환
-        serviceListAdapter.submitList(sorted, !sortByPriceDesc);
+        if (activeCount > 0) {
+            int avgEfficiency = Math.round((float) efficiencyTotal / activeCount);
+            tvTotalEfficientValue.setText(numberFormat.format(avgEfficiency));
+        } else {
+            tvTotalEfficientValue.setText("-");
+        }
+
+        chartPagerAdapter.submitData(sortedList, currentDeltas);
+        serviceListAdapter.submitList(sortedList, !sortByPriceDesc);
     }
 
     private void updatePageHeaderAndIndicator(int position) {

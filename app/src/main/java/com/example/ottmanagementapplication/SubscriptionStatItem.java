@@ -17,6 +17,7 @@ public class SubscriptionStatItem { //MainStates에서 화면표시용 클래스
     private final int billingDay;              // 결제일 (예: 15)
     @ColorInt
     private final int mainChartColor;
+    private boolean hasUsage;
 
     //SubscriptionItem에서 정보를 받아와서 없는 정보만 추가로 지정
     public SubscriptionStatItem(SubscriptionItem item,
@@ -50,4 +51,6 @@ public class SubscriptionStatItem { //MainStates에서 화면표시용 클래스
     public int getBillingDay() { return billingDay; }
     @ColorInt
     public int getMainChartColor() { return mainChartColor; }
+    public boolean hasUsage() { return hasUsage; }
+    public void setHasUsage(boolean hasUsage) { this.hasUsage = hasUsage; }
 }
