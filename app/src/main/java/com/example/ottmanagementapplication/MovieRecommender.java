@@ -20,7 +20,10 @@ public class MovieRecommender {
 
     // Context를 함께 전달받는 생성자 (초기 설정 + 시청 기록 통합 반영)
     public MovieRecommender(@NonNull Context context, int userId) {
-        this.watchedMovies = WatchedMovieStorage.getWatchedMoviesMap(context, userId);
+        this.watchedMovies = new HashMap<>(WatchedMovieStorage.getWatchedMoviesMap(context, userId));
+        for (Movie preferredMovie : WatchedMovieStorage.getPreferredMovies(context, userId)) {
+            this.watchedMovies.putIfAbsent(preferredMovie, 4.5f);
+        }
         this.preferredGenres = WatchedMovieStorage.getPreferredGenres(context, userId);
         this.movies = MovieList.getMovies();
         checkPreference();
