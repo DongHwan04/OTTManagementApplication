@@ -3,6 +3,7 @@ package com.example.ottmanagementapplication;
 import com.example.ottmanagementapplication.UserCurrent;
 import android.app.AlertDialog;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
@@ -97,6 +98,9 @@ public class ProfileFragment extends Fragment {
         );
 
         btnEditProfile.setOnClickListener(v -> showEditUserNameDialog());
+        view.findViewById(R.id.btn_profile_preference_settings).setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), PreferenceSettingsActivity.class))
+        );
         view.findViewById(R.id.layout_profile_target_efficiency)
                 .setOnClickListener(v -> showEditTargetEfficiencyDialog());
 
