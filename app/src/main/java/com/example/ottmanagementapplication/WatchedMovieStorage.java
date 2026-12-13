@@ -19,6 +19,7 @@ public final class WatchedMovieStorage {
     private static final String KEY_ONBOARDING_DONE_PREFIX = "onboarding_done_";
     private static final String KEY_PREFERRED_GENRES_PREFIX = "preferred_genres_";
     private static final String KEY_WATCHED_ENTRIES_PREFIX = "watched_entries_"; // 형식: "contentId:rating"
+    private static final String KEY_PREFERRED_MOVIES_PREFIX = "preferred_movies_"; // 쉼표로 구분한 contentId 목록
 
     private WatchedMovieStorage() {
     }
@@ -49,6 +50,40 @@ public final class WatchedMovieStorage {
     public static Set<String> getPreferredGenres(@NonNull Context context, int userId) {
         Set<String> saved = getPrefs(context).getStringSet(KEY_PREFERRED_GENRES_PREFIX + userId, null);
         return saved != null ? new HashSet<>(saved) : new HashSet<>();
+    }
+
+    // 초기 선택 및 이후 수정한 선호 콘텐츠를 시청 기록과 분리해 저장
+    public static void savePreferredMovies(@NonNull Context context, int userId, @NonNull List<Movie> movies) {
+        StringBuilder ids = new StringBuilder();
+        for (Movie movie : movies) {
+            if (ids.length() > 0) ids.append(",");
+            ids.append(movie.getContentId());
+        }
+        getPrefs(context).edit().putString(KEY_PREFERRED_MOVIES_PREFIX + userId, ids.toString()).apply();
+    }
+
+    @NonNull
+    public static List<Movie> getPreferredMovies(@NonNull Context context, int userId) {
+        SharedPreferences prefs = getPrefs(context);
+        String key = KEY_PREFERRED_MOVIES_PREFIX + userId;
+        String raw = prefs.getString(key, null);
+        List<Movie> result = new ArrayList<>();
+        if (raw != null) {
+            if (!raw.isEmpty()) {
+                for (String token : raw.split(",")) {
+                    try {
+                        Movie movie = MovieList.getMovieById(Integer.parseInt(token.trim()));
+                        if (movie != null) result.add(movie);
+                    } catch (NumberFormatException ignored) { }
+                }
+            }
+            return result;
+        }
+        // 기존 버전 호환: 최초 선택 영화가 시청 기록에 평점 4.5로 저장되어 있던 데이터 복구
+        for (Map.Entry<Movie, Float> entry : getWatchedMoviesMap(context, userId).entrySet()) {
+            if (Math.abs(entry.getValue() - 4.5f) < 0.001f) result.add(entry.getKey());
+        }
+        return result;
     }
 
     // 시청한 영화 추가 (가장 최근 추가한 영화가 맨 앞에 오도록 갱신)
