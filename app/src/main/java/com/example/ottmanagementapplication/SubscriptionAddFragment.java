@@ -29,7 +29,6 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 
 import java.util.Calendar;
-import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
@@ -46,9 +45,9 @@ public class SubscriptionAddFragment extends Fragment {
 
     // 현재 선택된 기본 아이콘 및 폼 상태 값
     @DrawableRes
-    private int selectedIconResId = R.drawable.ic_youtube;
+    private int selectedIconResId = R.drawable.ic_netflix;
     @ColorInt
-    private int selectedChartColor = Color.parseColor("#FF0000");
+    private int selectedChartColor = Color.parseColor("#E50914");
     @Nullable
     private String selectedCategory = null;
     private String selectedCycle = "월간";
@@ -103,16 +102,8 @@ public class SubscriptionAddFragment extends Fragment {
                 .inflate(R.layout.bottom_sheet_service_icon_picker, null);
         bottomSheetDialog.setContentView(sheetView);
 
-        // UI 다이얼로그 동작 검증용 단일 더미 아이템
-        // TODO: [시스템 담당자 영역] DB 마스터 테이블에서 전체 서비스 아이콘 목록 조회로 교체
-        List<ServiceIconOption> iconOptions = Collections.singletonList(
-                new ServiceIconOption(
-                        "유튜브",
-                        "영상",
-                        R.drawable.ic_youtube,
-                        Color.parseColor("#FF0000")
-                )
-        );
+        // 등록 가능한 영상·음악 서비스 아이콘 목록
+        List<ServiceIconOption> iconOptions = ServiceIconMapper.getDefaultOptions();
 
         RecyclerView rvIcons = sheetView.findViewById(R.id.rv_service_icon_options);
         ServiceIconPickerAdapter adapter = new ServiceIconPickerAdapter(
