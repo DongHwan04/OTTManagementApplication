@@ -17,7 +17,7 @@
         android:layout_gravity="center_horizontal"
         android:background="#D1D6DB" />
 
-    <!-- 1. 상단 헤더: OTT 아이콘 카드 + 제목/메타정보 + 닫기 버튼 -->
+    <!-- 1. 상단 헤더: OTT 아이콘 카드 + 제목/메타정보/내 별점 + 닫기 버튼 -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -61,6 +61,7 @@
             tools:text="인터스텔라" />
 
         <LinearLayout
+            android:id="@+id/ll_movie_detail_meta_row"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="14dp"
@@ -109,11 +110,31 @@
                 android:id="@+id/tv_movie_detail_rating"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="#F59E0B"
+                android:textColor="#6B7684"
                 android:textSize="13sp"
                 android:textStyle="bold"
                 tools:text="★ 4.8" />
         </LinearLayout>
+
+        <!-- 내 시청기록에서 클릭했을 때 표시되는 내가 저장한 별점 배지 -->
+        <TextView
+            android:id="@+id/tv_movie_detail_my_rating"
+            android:layout_width="wrap_content"
+            android:layout_height="26dp"
+            android:layout_marginStart="14dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_video_filter_chip"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:paddingHorizontal="10dp"
+            android:textColor="#D97706"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:visibility="gone"
+            app:layout_constraintStart_toEndOf="@id/card_movie_detail_platform"
+            app:layout_constraintTop_toBottomOf="@id/ll_movie_detail_meta_row"
+            tools:text="내 별점 ★ 4.5"
+            tools:visibility="visible" />
 
         <FrameLayout
             android:id="@+id/btn_movie_detail_close_icon"
@@ -144,7 +165,7 @@
         android:layout_marginTop="16dp"
         android:background="#E5E8EB" />
 
-    <!-- 2. 서버 비동기 로딩 표시기 (서버 연동 시 활성화) -->
+    <!-- 2. 서버 비동기 로딩 표시기 -->
     <ProgressBar
         android:id="@+id/pb_movie_detail_loading"
         style="?android:attr/progressBarStyleSmall"
@@ -175,7 +196,7 @@
         android:textSize="14sp"
         tools:text="인류의 생존을 위해 새로운 행성을 찾아 우주로 떠나는 탐험 이야기." />
 
-    <!-- 4. 서버 확장 메타데이터 카드 (서버 응답 항목이 확정되면 동적으로 채워지는 영역) -->
+    <!-- 4. 메타데이터 카드 (기본 평점 / 내 별점 구분 표시) -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/card_movie_detail_extra"
         android:layout_width="match_parent"

@@ -7,6 +7,8 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 
 public class LoginActivity extends AppCompatActivity {
@@ -15,13 +17,26 @@ public class LoginActivity extends AppCompatActivity {
     private EditText etPassword;
     private SharedPreferences accounts;
 
+    private final ActivityResultLauncher<Intent> registerLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                    String registeredId = result.getData().getStringExtra(RegisterActivity.EXTRA_REGISTERED_ID);
+                    if (registeredId != null) {
+                        etId.setText(registeredId);
+                        etPassword.setText("");
+                        etPassword.requestFocus();
+                    }
+                }
+            });
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // 이미 로그인했으면 바로 메인으로
-        if (UserCurrent.getInstance(this).getUserId() != 0) {
-            goMain();
+        // 이미 로그인했으면 초기 설정 완료 여부에 따라 분기 이동
+        int savedUserId = UserCurrent.getInstance(this).getUserId();
+        if (savedUserId != 0) {
+            navigateAfterLogin(savedUserId);
             return;
         }
 
@@ -33,7 +48,9 @@ public class LoginActivity extends AppCompatActivity {
         accounts = getSharedPreferences("accounts", MODE_PRIVATE);
 
         btnLogin.setOnClickListener(v -> login());
-        btnRegister.setOnClickListener(v -> register());
+        btnRegister.setOnClickListener(v ->
+                registerLauncher.launch(new Intent(this, RegisterActivity.class))
+        );
     }
 
     private void login() {
@@ -46,40 +63,17 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
-        UserCurrent.getInstance(this).setUserId(accounts.getInt("uid_" + id, 0));
-        goMain();
+        // 문자열 id에 매핑된 정수형 userId를 조회해 저장 후 분기
+        int userId = accounts.getInt("uid_" + id, 0);
+        UserCurrent.getInstance(this).setUserId(userId);
+        navigateAfterLogin(userId);
     }
 
-    private void register() {
-        String id = etId.getText().toString().trim();
-        String password = etPassword.getText().toString();
-
-        if (id.isEmpty() || password.isEmpty()) {
-            toast("아이디와 비밀번호를 입력하세요.");
-            return;
-        }
-        if (accounts.contains("pw_" + id)) {
-            toast("이미 있는 아이디입니다.");
-            return;
-        }
-
-        int userId = accounts.getInt("last_id", 0) + 1;
-        accounts.edit()
-                .putString("pw_" + id, password)
-                .putInt("uid_" + id, userId)
-                .putString("id_" + userId, id)
-                .putInt("last_id", userId)
-                .apply();
-
-        // 설정 화면에 보일 이름
-        getSharedPreferences("user_setting_prefs", MODE_PRIVATE)
-                .edit().putString("name_" + userId, id).apply();
-
-        toast("가입 완료! 로그인 버튼을 눌러주세요.");
-    }
-
-    private void goMain() {
-        startActivity(new Intent(this, MainActivity.class));
+    private void navigateAfterLogin(int userId) {
+        Class<?> destination = WatchedMovieStorage.isOnboardingCompleted(this, userId)
+                ? MainActivity.class
+                : InitialPreferenceActivity.class;
+        startActivity(new Intent(this, destination));
         finish();
     }
 

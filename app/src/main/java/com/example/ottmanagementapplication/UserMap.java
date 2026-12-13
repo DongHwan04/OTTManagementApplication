@@ -10,12 +10,18 @@ public class UserMap { // 사용자 데이터 관리 및 더미 데이터
 
     static {
         User user1 = registerUser(1);
-        user1.addWatchedMovie(MovieList.getMovieById(1), 5.0f);
-        user1.addWatchedMovie(MovieList.getMovieById(2), 4.5f);
+        addWatchedSafely(user1, MovieList.getMovieById(1), 5.0f);
+        addWatchedSafely(user1, MovieList.getMovieById(2), 4.5f);
 
         User user2 = registerUser(2);
-        user2.addWatchedMovie(MovieList.getMovieById(3), 2.0f);
-        user2.addWatchedMovie(MovieList.getMovieById(4), 4.0f);
+        addWatchedSafely(user2, MovieList.getMovieById(5), 2.0f);
+        addWatchedSafely(user2, MovieList.getMovieById(4), 4.0f);
+    }
+
+    private static void addWatchedSafely(User user, Movie movie, float rating) {
+        if (user != null && movie != null) {
+            user.addWatchedMovie(movie, rating);
+        }
     }
 
     // 사용자 등록. 이미 존재하는 ID라면 기존 사용자 반환.
