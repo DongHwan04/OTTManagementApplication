@@ -65,9 +65,8 @@ public class InitialPreferenceActivity extends AppCompatActivity {
                 return;
             }
             WatchedMovieStorage.savePreferredGenres(this, userId, selectedGenres);
-            for (Movie movie : selectedMovies.values()) {
-                WatchedMovieStorage.addWatchedMovie(this, userId, movie, 4.5f);
-            }
+            WatchedMovieStorage.savePreferredMovies(this, userId,
+                    new java.util.ArrayList<>(selectedMovies.values()));
             WatchedMovieStorage.setOnboardingCompleted(this, userId, true);
             goMain();
         });
@@ -115,8 +114,23 @@ public class InitialPreferenceActivity extends AppCompatActivity {
 
     private void renderSampleMovieList() {
         llMovies.removeAllViews();
-        List<Movie> candidates = MovieList.getMovies();
-        int limit = Math.min(12, candidates.size());
+        // 초기 선호도 화면에는 4개 플랫폼의 콘텐츠가 골고루 노출되도록 플랫폼별 3편씩 구성
+        List<Movie> candidates = new java.util.ArrayList<>();
+        int[] platformIds = {
+                MovieList.PLATFORM_NETFLIX,
+                MovieList.PLATFORM_DISNEY_PLUS,
+                MovieList.PLATFORM_COUPANG_PLAY,
+                MovieList.PLATFORM_WATCHA
+        };
+        for (int i = 0; i < 3; i++) {
+            for (int platformId : platformIds) {
+                List<Movie> platformMovies = MovieList.getMoviesByPlatform(platformId);
+                if (i < platformMovies.size()) {
+                    candidates.add(platformMovies.get(i));
+                }
+            }
+        }
+        int limit = candidates.size();
 
         for (int i = 0; i < limit; i++) {
             Movie movie = candidates.get(i);
