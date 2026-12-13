@@ -1,6 +1,7 @@
 package com.example.ottmanagementapplication;
 
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.net.Uri;
@@ -17,6 +18,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.view.ViewCompat;
 import androidx.fragment.app.FragmentManager;
 
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
@@ -36,8 +38,17 @@ public class MovieDetailBottomSheet extends BottomSheetDialogFragment {
     private static final String ARG_POPULARITY = "arg_popularity";
     private static final String ARG_IMAGE_RES_ID = "arg_image_res_id";
     private static final String ARG_RELEASE_YEAR = "arg_release_year";
+    private static final String ARG_USER_RATING = "arg_user_rating";
 
+    // 기존 호출부 호환 (추천 콘텐츠 / 커뮤니티 언급 TOP 등)
     public static void show(@NonNull FragmentManager fragmentManager, @NonNull Movie movie) {
+        show(fragmentManager, movie, null);
+    }
+
+    // 내 시청기록에서 클릭 시 내가 저장한 별점(userRating)을 함께 전달
+    public static void show(@NonNull FragmentManager fragmentManager,
+                            @NonNull Movie movie,
+                            @Nullable Float userRating) {
         MovieDetailBottomSheet sheet = new MovieDetailBottomSheet();
         Bundle args = new Bundle();
         args.putInt(ARG_CONTENT_ID, movie.getContentId());
@@ -48,6 +59,9 @@ public class MovieDetailBottomSheet extends BottomSheetDialogFragment {
         args.putFloat(ARG_POPULARITY, movie.getPopularity());
         args.putInt(ARG_IMAGE_RES_ID, movie.getImageResId());
         args.putInt(ARG_RELEASE_YEAR, movie.getReleaseYear());
+        if (userRating != null) {
+            args.putFloat(ARG_USER_RATING, userRating);
+        }
         sheet.setArguments(args);
         sheet.show(fragmentManager, "MovieDetailBottomSheet");
     }
@@ -79,12 +93,16 @@ public class MovieDetailBottomSheet extends BottomSheetDialogFragment {
                 args.getInt(ARG_IMAGE_RES_ID, R.drawable.ic_youtube),
                 args.getInt(ARG_RELEASE_YEAR, 0)
         );
+        final Float userRating = args.containsKey(ARG_USER_RATING)
+                ? args.getFloat(ARG_USER_RATING)
+                : null;
 
         ImageView ivPlatformIcon = view.findViewById(R.id.iv_movie_detail_platform_icon);
         TextView tvTitle = view.findViewById(R.id.tv_movie_detail_title);
         TextView tvPlatformName = view.findViewById(R.id.tv_movie_detail_platform_name);
         TextView tvGenreYear = view.findViewById(R.id.tv_movie_detail_genre_year);
         TextView tvRating = view.findViewById(R.id.tv_movie_detail_rating);
+        TextView tvMyRating = view.findViewById(R.id.tv_movie_detail_my_rating);
         TextView tvDescription = view.findViewById(R.id.tv_movie_detail_description);
         ProgressBar pbLoading = view.findViewById(R.id.pb_movie_detail_loading);
         MaterialCardView cardExtra = view.findViewById(R.id.card_movie_detail_extra);
@@ -95,7 +113,7 @@ public class MovieDetailBottomSheet extends BottomSheetDialogFragment {
         view.findViewById(R.id.btn_movie_detail_close_icon).setOnClickListener(v -> dismiss());
         btnClose.setOnClickListener(v -> dismiss());
 
-        // 1. 전달받은 기본 정보 즉시 바인딩 (서버 응답 전에도 지연 없이 표시)
+        // 1. 기본 영화 정보 바인딩
         ivPlatformIcon.setImageResource(baseMovie.getImageResId());
         tvTitle.setText(baseMovie.getTitle());
         tvPlatformName.setText(MovieList.getPlatformName(baseMovie.getPlatformId()));
@@ -103,9 +121,22 @@ public class MovieDetailBottomSheet extends BottomSheetDialogFragment {
         tvRating.setText(String.format(Locale.KOREA, "★ %.1f", baseMovie.getPopularity()));
         tvDescription.setText(baseMovie.getDescription());
 
-        // 2. 상세/확장 정보 비동기 로드
+        // 2. 내 시청기록에서 진입한 경우 내가 저장한 별점 배지 표시
+        if (userRating != null) {
+            tvMyRating.setVisibility(View.VISIBLE);
+            tvMyRating.setText(String.format(Locale.KOREA, "내 별점 ★ %.1f", userRating));
+            ViewCompat.setBackgroundTintList(
+                    tvMyRating,
+                    ColorStateList.valueOf(Color.parseColor("#FEF3C7"))
+            );
+            tvMyRating.setTextColor(Color.parseColor("#B45309"));
+        } else {
+            tvMyRating.setVisibility(View.GONE);
+        }
+
+        // 3. 상세 메타데이터 로드
         pbLoading.setVisibility(View.VISIBLE);
-        MovieDetailRepository.fetchMovieDetail(baseMovie, new MovieDetailRepository.DetailCallback() {
+        MovieDetailRepository.fetchMovieDetail(baseMovie, userRating, new MovieDetailRepository.DetailCallback() {
             @Override
             public void onSuccess(@NonNull MovieDetailUiModel detail) {
                 if (!isAdded()) return;
@@ -175,7 +206,9 @@ public class MovieDetailBottomSheet extends BottomSheetDialogFragment {
                     LinearLayout.LayoutParams.WRAP_CONTENT
             ));
             tvValue.setText(entry.getValue());
-            tvValue.setTextColor(Color.parseColor("#191F28"));
+            tvValue.setTextColor("내 시청 별점".equals(entry.getKey())
+                    ? Color.parseColor("#B45309")
+                    : Color.parseColor("#191F28"));
             tvValue.setTextSize(13f);
             tvValue.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
 

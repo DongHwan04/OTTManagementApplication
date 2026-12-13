@@ -266,15 +266,38 @@
                     android:background="#E5E8EB" />
 
                 <!-- 3-2. [최근 본 영상] 섹션 -->
-                <TextView
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="16dp"
                     android:layout_marginTop="18dp"
-                    android:text="최근 본 영상"
-                    android:textColor="#191F28"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="16dp">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="최근 본 영상"
+                        android:textColor="#191F28"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/btn_add_watched_movie"
+                        android:layout_width="wrap_content"
+                        android:layout_height="30dp"
+                        android:background="@drawable/bg_video_filter_chip"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:paddingHorizontal="12dp"
+                        android:text="+ 추가"
+                        android:textColor="#191F28"
+                        android:textSize="12.5sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
 
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/rv_recent_videos"
@@ -346,31 +369,23 @@
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/card_community_top_container"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="16dp"
-                    android:layout_marginTop="10dp"
-                    android:layout_marginBottom="16dp"
-                    app:cardBackgroundColor="@color/white"
-                    app:cardCornerRadius="16dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="#E5E8EB"
-                    app:strokeWidth="2dp">
+
 
                     <androidx.recyclerview.widget.RecyclerView
                         android:id="@+id/rv_community_top"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:nestedScrollingEnabled="false"
+                        android:layout_marginTop="10dp"
+                        android:clipToPadding="false"
                         android:orientation="horizontal"
+                        android:paddingHorizontal="16dp"
+                        android:nestedScrollingEnabled="false"
                         android:paddingVertical="4dp"
                         app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
                         tools:itemCount="3"
                         tools:listitem="@layout/item_video_community_top" />
 
-                </com.google.android.material.card.MaterialCardView>
+
 
                 <TextView
                     android:id="@+id/tv_community_top_empty"

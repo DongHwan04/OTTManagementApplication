@@ -99,7 +99,6 @@ public class MainVideoFragment extends Fragment {
 
         tvRecentEmpty = view.findViewById(R.id.tv_recent_videos_empty);
         tvRecommendEmpty = view.findViewById(R.id.tv_recommended_videos_empty);
-        cardCommunityTopContainer = view.findViewById(R.id.card_community_top_container);
         tvCommunityTopEmpty = view.findViewById(R.id.tv_community_top_empty);
 
         rvRecentVideos.setLayoutManager(
@@ -109,16 +108,27 @@ public class MainVideoFragment extends Fragment {
         rvCommunityTop.setLayoutManager(
                 new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false));
 
-        // 6. 유저 시청 기록 / 추천 / 커뮤니티 TOP 원본 데이터 로드
-        int userId = 1;
-        User user = UserMap.getUserById(userId);
-        if (user != null && user.getRecentMovies() != null) {
-            allRecentMovies = user.getRecentMovies();
-        }
-        allRecommendMovies = new MovieRecommender(userId).recommend();
+        // 6. 로그인 유저 ID 조회 및 초기 취향·시청 기록 기반 데이터 로드
+        int currentUserId = UserCurrent.getInstance(requireContext()).getUserId();
+        final int userId = (currentUserId != 0) ? currentUserId : 1;
+
+        allRecentMovies = WatchedMovieStorage.getRecentMovies(requireContext(), userId);
+        allRecommendMovies = new MovieRecommender(requireContext(), userId).recommend();
         allTopMovies = MovieList.getTopMovies();
 
-        // 7. 플랫폼 + 장르 2단 필터 헬퍼 연결 및 초기 목록 바인딩
+        // 7. '최근 본 영상' [+ 추가] 버튼 클릭 시 시청 영화 추가 창 연결
+        View btnAddWatched = view.findViewById(R.id.btn_add_watched_movie);
+        if (btnAddWatched != null) {
+            btnAddWatched.setOnClickListener(v ->
+                    AddWatchedMovieBottomSheet.show(getChildFragmentManager(), (movie, rating) -> {
+                        allRecentMovies = WatchedMovieStorage.getRecentMovies(requireContext(), userId);
+                        allRecommendMovies = new MovieRecommender(requireContext(), userId).recommend();
+                        applyMovieFilters();
+                    })
+            );
+        }
+
+        // 8. 플랫폼 + 장르 2단 필터 헬퍼 연결 및 초기 목록 바인딩
         LinearLayout llPlatformFilters = view.findViewById(R.id.ll_video_platform_filters);
         LinearLayout llGenreFilters = view.findViewById(R.id.ll_video_genre_filters);
         TextView tvFilterReset = view.findViewById(R.id.tv_video_filter_reset);
@@ -139,42 +149,44 @@ public class MainVideoFragment extends Fragment {
         List<Movie> filteredRecommend = videoFilterHelper.filterMovies(allRecommendMovies);
         List<Movie> filteredTop = videoFilterHelper.filterMovies(allTopMovies);
 
-        // 1) 최근 본 영상 갱신
-        rvRecentVideos.setAdapter(new VideoRecentAdapter(filteredRecent));
+        int rawUserId = UserCurrent.getInstance(requireContext()).getUserId();
+        final int activeUserId = (rawUserId != 0) ? rawUserId : 1;
+
+        // 1) 최근 본 영상 (내 시청기록) -> 내가 저장한 별점도 함께 전달
+        VideoRecentAdapter recentAdapter = new VideoRecentAdapter(filteredRecent);
+        recentAdapter.setOnMovieClickListener(movie -> {
+            Float myRating = WatchedMovieStorage.getUserRating(
+                    requireContext(), activeUserId, movie.getContentId()
+            );
+            MovieDetailBottomSheet.show(getChildFragmentManager(), movie, myRating);
+        });
+        rvRecentVideos.setAdapter(recentAdapter);
         rvRecentVideos.setVisibility(filteredRecent.isEmpty() ? View.GONE : View.VISIBLE);
         if (tvRecentEmpty != null) {
             tvRecentEmpty.setVisibility(filteredRecent.isEmpty() ? View.VISIBLE : View.GONE);
         }
 
-        // 2) 추천 콘텐츠 갱신
-        rvRecommendVideos.setAdapter(new VideoRecommendAdapter(filteredRecommend));
+        // 2) 추천 콘텐츠 & 커뮤니티 언급 TOP -> 기존 영화 평점만 표시
+        OnMovieClickListener defaultMovieClickListener = movie ->
+                MovieDetailBottomSheet.show(getChildFragmentManager(), movie);
+
+        VideoRecommendAdapter recommendAdapter = new VideoRecommendAdapter(filteredRecommend);
+        recommendAdapter.setOnMovieClickListener(defaultMovieClickListener);
+        rvRecommendVideos.setAdapter(recommendAdapter);
         rvRecommendVideos.setVisibility(filteredRecommend.isEmpty() ? View.GONE : View.VISIBLE);
         if (tvRecommendEmpty != null) {
             tvRecommendEmpty.setVisibility(filteredRecommend.isEmpty() ? View.VISIBLE : View.GONE);
         }
 
-        // 3) 커뮤니티 언급 TOP 갱신
-        rvCommunityTop.setAdapter(new VideoCommunityTopAdapter(filteredTop));
+        VideoCommunityTopAdapter topAdapter = new VideoCommunityTopAdapter(filteredTop);
+        topAdapter.setOnMovieClickListener(defaultMovieClickListener);
+        rvCommunityTop.setAdapter(topAdapter);
         if (cardCommunityTopContainer != null) {
             cardCommunityTopContainer.setVisibility(filteredTop.isEmpty() ? View.GONE : View.VISIBLE);
         }
         if (tvCommunityTopEmpty != null) {
             tvCommunityTopEmpty.setVisibility(filteredTop.isEmpty() ? View.VISIBLE : View.GONE);
         }
-        OnMovieClickListener movieClickListener = movie ->
-                MovieDetailBottomSheet.show(getChildFragmentManager(), movie);
-
-        VideoRecentAdapter recentAdapter = new VideoRecentAdapter(filteredRecent);
-        recentAdapter.setOnMovieClickListener(movieClickListener);
-        rvRecentVideos.setAdapter(recentAdapter);
-
-        VideoRecommendAdapter recommendAdapter = new VideoRecommendAdapter(filteredRecommend);
-        recommendAdapter.setOnMovieClickListener(movieClickListener);
-        rvRecommendVideos.setAdapter(recommendAdapter);
-
-        VideoCommunityTopAdapter topAdapter = new VideoCommunityTopAdapter(filteredTop);
-        topAdapter.setOnMovieClickListener(movieClickListener);
-        rvCommunityTop.setAdapter(topAdapter);
     }
 
     private void renderOverlappingVideoIcons(LinearLayout container, List<SubscriptionStatItem> items) {
