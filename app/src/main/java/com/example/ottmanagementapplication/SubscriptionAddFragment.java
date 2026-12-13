@@ -74,6 +74,7 @@ public class SubscriptionAddFragment extends Fragment {
         tvCycleMonthly = view.findViewById(R.id.tv_cycle_monthly);
         tvCycleYearly = view.findViewById(R.id.tv_cycle_yearly);
         tvBillingDate = view.findViewById(R.id.tv_billing_date);
+        ivSelectedIcon.setImageResource(selectedIconResId);
 
         MaterialButton btnCancel = view.findViewById(R.id.btn_cancel_subscription);
         MaterialButton btnAdd = view.findViewById(R.id.btn_add_subscription);
@@ -190,6 +191,7 @@ public class SubscriptionAddFragment extends Fragment {
     private void submitNewSubscription() {
         String title = etTitle.getText().toString().trim();
         String priceText = etPrice.getText().toString().trim().replace(",", "");
+        String iconName = getResources().getResourceEntryName(selectedIconResId);
 
         if (title.isEmpty()) {
             Toast.makeText(requireContext(), "서비스 이름을 입력해주세요.", Toast.LENGTH_SHORT).show();
@@ -215,7 +217,7 @@ public class SubscriptionAddFragment extends Fragment {
 
         int billingMonth = "연간".equals(selectedCycle) ? selectedBillingMonth : 0;
         new SubscriptionManager(requireContext())
-                .addSubscription(title, category, monthlyPrice, selectedBillingDay, billingMonth);
+                .addSubscription(title, category, monthlyPrice, selectedBillingDay, billingMonth, iconName);
 
         Toast.makeText(requireContext(), title + " 구독이 등록되었습니다.", Toast.LENGTH_SHORT).show();
         NavHostFragment.findNavController(this).popBackStack();

@@ -19,6 +19,7 @@ public class SubscriptionManager {
     private final SharedPreferences prefs;
     private final UserCurrent userCurrent;
     private int billingMonth;
+    private String iconName;
 
     public SubscriptionManager(Context context) {
         prefs = context.getApplicationContext()
@@ -54,7 +55,7 @@ public class SubscriptionManager {
 
     // 구독 등록
     public void addSubscription(String name, String category,
-                                int monthlyPrice, int paymentDay, int billingMonth) {
+                                int monthlyPrice, int paymentDay, int billingMonth, String iconName) {
         JSONArray items = getSubscriptions();
         ColorPallete cp = new ColorPallete();
         int colorIndex = prefs.getInt(colorKey(), 0);
@@ -69,6 +70,7 @@ public class SubscriptionManager {
             item.put("paymentDay", paymentDay);
             item.put("mainChartColor", chartColor);
             item.put("billingMonth", billingMonth);
+            item.put("iconName", iconName);
             items.put(item);
             save(items);
             prefs.edit().putInt(colorKey(), colorIndex + 1).apply();
@@ -126,9 +128,11 @@ public class SubscriptionManager {
             int monthlyPrice = obj.optInt("monthlyPrice", 0);
             int paymentDay = obj.optInt("paymentDay", 1);
             int mainChartColor = obj.optInt("mainChartColor", Color.parseColor("#FFFFFF"));
+            int itemBillingMonth = obj.optInt("billingMonth", 0);
+            String itemIconName = obj.optString("iconName", "");
 
-            SubscriptionItem sub = new SubscriptionItem(id, name, category, monthlyPrice, paymentDay, mainChartColor);
-            sub.setBillingMonth(obj.optInt("billingMonth", 0));
+            SubscriptionItem sub = new SubscriptionItem(id, name, category, monthlyPrice,
+                    paymentDay, mainChartColor, itemBillingMonth, itemIconName);
             subscriptionItems.add(sub);
         }
         return subscriptionItems;

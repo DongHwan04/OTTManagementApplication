@@ -36,14 +36,16 @@ public final class StatRepository {
 
             int efficiency = Math.round(item.getMonthlyPrice() / Math.max(usageHours, 1f));
 
-            CACHED_STATS.add(new SubscriptionStatItem(
-                    item,
-                    R.drawable.ic_watcha,
-                    efficiency,
+            // 저장해 둔 아이콘 이름으로 이미지 찾기
+            int iconResId = findIconResId(context, item.getIconName());
+
+            SubscriptionStatItem stat = new SubscriptionStatItem(
+                    item, iconResId, efficiency,
                     new float[]{0f, 0f, 0f, 0f},
                     new float[]{0f, 0f, 0f, 0f},
-                    "월간"
-            ));
+                    "월간");
+            stat.setHasUsage(usageHours > 0f);
+            CACHED_STATS.add(stat);
         }
         isInitialized = true;
     }
@@ -66,6 +68,8 @@ public final class StatRepository {
         if (n.contains("웨이브") || n.contains("wavve")) return "kr.co.captv.pooq";
         if (n.contains("왓챠") || n.contains("watcha")) return "com.frograms.wplay";
         if (n.contains("디즈니") || n.contains("disney")) return "com.disney.disneyplus";
+        if (n.contains("라프텔") || n.contains("laftel")) return "laftel.net.laftel";
+        if (n.contains("쿠팡") || n.contains("coupang")) return "com.coupang.mobile.play";
         if (n.contains("프라임") || n.contains("prime")) return "com.amazon.avod.thirdpartyclient";
 
         return "";
@@ -108,6 +112,15 @@ public final class StatRepository {
     public static void addStat(@NonNull Context context, @NonNull SubscriptionStatItem newItem) {
         ensureInitialized(context);
         CACHED_STATS.add(newItem);
+    }
+    private static int findIconResId(@NonNull Context context, String iconName) {
+        for (ServiceIconOption option : ServiceIconMapper.getDefaultOptions()) {
+            String name = context.getResources().getResourceEntryName(option.getIconResId());
+            if (name.equals(iconName)) {
+                return option.getIconResId();
+            }
+        }
+        return R.drawable.ic_watcha; // 못 찾으면 기본 아이콘
     }
 
     public static void refresh(@NonNull Context context) {

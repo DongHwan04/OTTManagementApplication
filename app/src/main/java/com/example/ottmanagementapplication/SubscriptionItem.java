@@ -10,14 +10,18 @@ public class SubscriptionItem { //구독 정보 관련 클래스입니다 ex) Ne
     private int paymentDay;
     @ColorInt
     private int mainChartColor;
+    private int billingMonth;
+    private String iconName;
 
-    public SubscriptionItem(long id, String name, String category, int monthlyPrice, int paymentDay, @ColorInt int mainChartColor) {
+    public SubscriptionItem(long id, String name, String category, int monthlyPrice, int paymentDay, @ColorInt int mainChartColor, int billingMonth, String iconName) {
         this.id = id;
         this.name = name;
         this.category = category;
         this.monthlyPrice = monthlyPrice;
         this.paymentDay = paymentDay;
         this.mainChartColor = mainChartColor;
+        this.billingMonth = billingMonth;
+        this.iconName = iconName;
     }
 
     public long getId() {
@@ -43,10 +47,12 @@ public class SubscriptionItem { //구독 정보 관련 클래스입니다 ex) Ne
     public int getMainChartColor() {
         return mainChartColor;
     }
-    private int billingMonth;
 
     public int getBillingMonth() { return billingMonth;}
 
     public void setBillingMonth(int billingMonth) {
         this.billingMonth = billingMonth;
+    }
+    public String getIconName() {
+        return iconName;
     }}
