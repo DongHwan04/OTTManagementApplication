@@ -80,40 +80,55 @@ public class BillingAlarmReceiver extends BroadcastReceiver {
 
         Intent mainIntent = new Intent(context, MainActivity.class);
         PendingIntent openAppIntent = PendingIntent.getActivity(
-                context,
-                0,
-                mainIntent,
-                PendingIntent.FLAG_IMMUTABLE
-        );
-
-        Calendar today = Calendar.getInstance();
-        int currentDay = today.get(Calendar.DAY_OF_MONTH);
-        int lastDayOfMonth = today.getActualMaximum(Calendar.DAY_OF_MONTH);
+                context, 0, mainIntent, PendingIntent.FLAG_IMMUTABLE);
 
         SubscriptionManager manager = new SubscriptionManager(context);
         List<SubscriptionItem> list = manager.getSubscriptionList();
 
-        for (SubscriptionItem item : list) {
-            int targetDay = Math.min(item.getPaymentDay(), lastDayOfMonth);
-            if (targetDay != currentDay) {
-                continue;
+        // 결제 며칠 전에 알릴지
+        int[] daysBefore = {7, 3, 0};
+
+        for (int days : daysBefore) {
+            // 오늘로부터 days일 뒤의 날짜
+            Calendar target = Calendar.getInstance();
+            target.add(Calendar.DAY_OF_MONTH, days);
+
+            int day = target.get(Calendar.DAY_OF_MONTH);
+            int month = target.get(Calendar.MONTH) + 1;
+            int lastDay = target.getActualMaximum(Calendar.DAY_OF_MONTH);
+
+            for (SubscriptionItem item : list) {
+                if (Math.min(item.getPaymentDay(), lastDay) != day) {
+                    continue;
+                }
+                if (item.getBillingMonth() != 0 && item.getBillingMonth() != month) {
+                    continue;
+                }
+
+                String title;
+                String contentText;
+                if (days == 0) {
+                    title = item.getName() + " 결제일이에요";
+                    contentText = String.format(Locale.KOREA, "오늘 %,d원이 결제될 예정입니다.",
+                            item.getMonthlyPrice());
+                } else {
+                    title = item.getName() + " 결제 " + days + "일 전이에요";
+                    contentText = String.format(Locale.KOREA, "%d월 %d일에 %,d원이 결제될 예정입니다.",
+                            month, day, item.getMonthlyPrice());
+                }
+
+                NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID)
+                        .setSmallIcon(android.R.drawable.ic_popup_reminder)
+                        .setContentTitle(title)
+                        .setContentText(contentText)
+                        .setPriority(NotificationCompat.PRIORITY_HIGH)
+                        .setContentIntent(openAppIntent)
+                        .setAutoCancel(true);
+
+                // 7일 전/3일 전/당일 알림이 서로 덮어쓰지 않도록 ID 구분
+                int notificationId = (int) item.getId() * 10 + days;
+                NotificationManagerCompat.from(context).notify(notificationId, builder.build());
             }
-            if (item.getBillingMonth() != 0
-                    && item.getBillingMonth() != today.get(Calendar.MONTH) + 1) {
-                continue;
-            }
-
-            String contentText = String.format(Locale.KOREA, "오늘 %,d원이 결제될 예정입니다.", item.getMonthlyPrice());
-
-            NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID)
-                    .setSmallIcon(android.R.drawable.ic_popup_reminder)
-                    .setContentTitle(item.getName() + " 결제일이에요")
-                    .setContentText(contentText)
-                    .setPriority(NotificationCompat.PRIORITY_HIGH)
-                    .setContentIntent(openAppIntent)
-                    .setAutoCancel(true);
-
-            NotificationManagerCompat.from(context).notify((int) item.getId(), builder.build());
         }
     }
 
